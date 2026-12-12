@@ -1,4 +1,4 @@
-"""Local V10 server. The UI only reads committed snapshots. Scans never run on HTTP threads."""
+"""Local V11 server. The UI only reads committed snapshots. Scans never run on HTTP threads."""
 import contextlib,csv,datetime,http.server,io,json,os,secrets,shutil,sqlite3,subprocess,sys,threading,time,urllib.parse,re,collections
 from pathlib import Path
 from catalog import root,flags,kinds,dbpath,drives
@@ -187,7 +187,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if self.headers.get('Host')!=host or not url.path.startswith('/'+token+'/') or self.headers.get('Sec-Fetch-Site','none') not in ('same-origin','none'):return self.send_error(403)
             last=time.monotonic()
             cmd=url.path.split('/')[-1];q={k:v[-1] for k,v in urllib.parse.parse_qs(url.query).items()}
-            if cmd in ('scan','stop','pause','resume','reveal') and (self.command!='POST' or self.headers.get('X-Local')!='1' or self.headers.get('Origin')!='http://'+host):return self.send_error(403)
+            if cmd in ('scan','stop','pause','resume','reveal','remove') and (self.command!='POST' or self.headers.get('X-Local')!='1' or self.headers.get('Origin')!='http://'+host):return self.send_error(403)
             if cmd=='':
                 try:boot=info('C:',True)
                 except (OSError,sqlite3.Error):boot=None
@@ -197,6 +197,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if cmd=='drives':return self.reply(drives())
             d=q.get('disk','C:')
             if not re.fullmatch('[A-Z]:',d):raise ValueError('无效磁盘')
+            if cmd=='remove':
+                from actions import remove
+                length=int(self.headers.get('Content-Length','0'))
+                if not 0<length<=4194304:raise ValueError('请选择较少的文件')
+                body=json.loads(self.rfile.read(length))
+                with lock:
+                    if progress['busy']:raise ValueError('请等待扫描结束后再删除')
+                    result=remove(d,q.get('ver'),body)
+                return self.reply(result)
             if cmd=='scan':
                 run_scan(d,q.get('mode')=='quiet');return self.reply(snapshot())
             if cmd in ('stop','pause','resume'):
@@ -205,7 +214,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if cmd in ('find','options'):return self.reply(fetch(d,cmd,q))
             with connection(d,q.get('ver')) as (db,_):
                 if cmd in ('export','skip'):
-                    self.send_response(200);self.send_header('Content-Type','text/csv; charset=utf-8');self.send_header('Content-Disposition','attachment; filename="Disk-'+d[0]+'-'+cmd+'-V10.csv"');self.send_header('Cache-Control','no-store');self.end_headers()
+                    self.send_response(200);self.send_header('Content-Type','text/csv; charset=utf-8');self.send_header('Content-Disposition','attachment; filename="Disk-'+d[0]+'-'+cmd+'-V11.csv"');self.send_header('Cache-Control','no-store');self.end_headers()
                     out=io.StringIO();out.write('\ufeff');w=csv.writer(out);w.writerow(['路径','原因'] if cmd=='skip' else ['完整路径','字节','创建时间','修改时间','分类'])
                     def date(t):return datetime.datetime.fromtimestamp(t).strftime('%Y-%m-%d %H:%M:%S')
                     for r in (db.execute('select * from err') if cmd=='skip' else search(db,q,True)):
@@ -217,7 +226,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 n,p,m,e=db.execute('select n,p,m,e from f join dirs on dirs.rowid=f.d where f.rowid=?',(int(q['id']),)).fetchone()
             p=p+'\\'+n;verify(d,p)
             if cmd=='reveal':
-                subprocess.Popen([os.path.join(os.environ['WINDIR'],'explorer.exe'),'/select,',p]);return self.reply(True)
+                subprocess.Popen('explorer.exe /select,"'+p+'"',executable=os.path.join(os.environ['WINDIR'],'explorer.exe'));return self.reply(True)
             if not m&(flags['照片及图片']|flags['音频']|flags['视频']) or m&flags['云端占位']:return self.send_error(403)
             if cmd=='poster':
                 if not m&flags['视频']:return self.send_error(403)

@@ -1,4 +1,4 @@
-"""V10 scanner. Runs independently of the local web service. No file bodies are read."""
+"""V11 scanner. Runs independently of the local web service. No file bodies are read."""
 import os,time,threading,sys,sqlite3,json,heapq,ctypes,collections,re
 from pathlib import Path
 from catalog import store,root,flags,kinds,describe,classify,drives,safe
@@ -135,7 +135,7 @@ def walk(disk):
                                 children.append(fol+n+'\\')
                                 if len(children)%1024==0 and stopped():return
                             else:
-                                entries.append((n,st.st_size,a,int(st.st_mtime),int(st.st_birthtime)))
+                                entries.append((n,st.st_size,a,st.st_mtime_ns,st.st_birthtime_ns))
                                 if len(entries)>=4096:
                                     results.append((d,entries));entries=[]
                                     send((0,[],results,bad,None));results=[];bad=[]
@@ -174,7 +174,7 @@ def build(con,disk):
     con.executescript('''pragma journal_mode=off;pragma synchronous=off;pragma temp_store=file;
     pragma cache_size=-12288;pragma threads=0;
     create table dirs(p text,ap text,loc text);
-    create table f(d integer,n text,s integer,t integer,c integer,m integer,e text);
+    create table f(d integer,n text,s integer,t integer,c integer,m integer,e text,mt_ns integer,ct_ns integer);
     create table err(p text,reason text);
     create table info(scanned text,total integer,skipped integer);
     create table totals(k text,n integer,s integer);
@@ -193,7 +193,7 @@ def build(con,disk):
             for n,s,a,t,c in entries:
                 m,e=classify(n,s,a,base,d)
                 total+=1
-                rows.append((did,safe(n),s,t,c,m,e))
+                rows.append((did,safe(n),s,t//1000000000,c//1000000000,m,e,t,c))
                 agg=hist[m,e];agg[0]+=1;agg[1]+=s
                 h=summary.head.get(m)
                 if h is None:h=summary.head[m]=[]
@@ -201,9 +201,9 @@ def build(con,disk):
                 elif s>h[0][0]:heapq.heapreplace(h,(s,-total))
                 if len(rows)>=4096:
                     checkpoint()
-                    con.executemany('insert into f values(?,?,?,?,?,?,?)',rows);rows.clear()
+                    con.executemany('insert into f values(?,?,?,?,?,?,?,?,?)',rows);rows.clear()
             summary.add(ap,loc,hist);hist.clear()
-    if rows:con.executemany('insert into f values(?,?,?,?,?,?,?)',rows)
+    if rows:con.executemany('insert into f values(?,?,?,?,?,?,?,?,?)',rows)
     if not total:raise ValueError('未读取到文件，保留原有索引')
     summary.write(con)
     con.set_progress_handler(check,16000)
@@ -224,7 +224,7 @@ def main():
     with open(store/'scan.lock','a+b') as lock:
         lock.seek(0)
         try:msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
-        except OSError:raise ValueError('另一个 V10 窗口正在扫描，请稍后再试')
+        except OSError:raise ValueError('另一个 V11 窗口正在扫描，请稍后再试')
         if '--pipe' in sys.argv:
             threading.Thread(target=commands,daemon=True).start()
         temp=target.with_suffix('.building')
