@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>磁盘管理 · V9</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>盘迹 DiskTrail · V10</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#183346;font:14px/1.5 "Microsoft YaHei UI",sans-serif;display:grid;grid-template-columns:235px minmax(0,1fr);height:100vh;overflow:hidden}aside{background:#132e41;color:#e9f2f4;overflow:auto;scrollbar-width:thin;scrollbar-color:#496274 transparent;padding:16px 13px}aside h2{margin:3px 10px 14px;font-size:19px;letter-spacing:1px}aside small{color:#8dd8cc;float:right;font-size:11px;margin-top:6px}aside label{display:block;color:#96b4c4;margin:17px 10px 6px;font-size:12px}button,input,select,a{font:inherit;color:inherit;border:1px solid #d6e0e6;background:white;border-radius:7px;padding:7px 10px;min-width:0;text-decoration:none}button,select,a{cursor:pointer}button:hover,a:hover{border-color:#168479;color:#007269}button:disabled{opacity:.5;cursor:default}nav button{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:7px 10px}nav button span{font-size:12px;color:#b0c5ce;font-variant-numeric:tabular-nums}nav button:hover{background:#20445a;color:white}nav .active,.primary,.primary:hover{color:white;background:#08786d;border-color:#08786d}nav .active span{color:#e4fffa}main{display:flex;flex-direction:column;padding:20px 25px 12px;min-width:0;min-height:0;gap:12px}header,.row,.filters,footer,.tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header,.row,footer{justify-content:space-between}header strong{font-size:21px}small,#note,#info{color:#607689;font-size:12px}#space{width:240px}progress{display:block;width:100%;height:9px;accent-color:#09867a}#disk{font-size:16px;font-weight:bold}#q{flex:1;min-width:155px}#app,#area,#ext{max-width:165px}#ext{max-width:132px}#size{width:94px}#box{padding:12px;background:#fff;border:1px solid #dfe7ed;border-radius:12px;display:grid;gap:10px}.dates{display:flex;flex-wrap:wrap;gap:8px 22px}.dates label{display:flex;gap:6px;align-items:center;font-size:13px}.dates input,.dates select{padding:5px;font-size:12px}#pills{display:flex;gap:8px;overflow:auto;scrollbar-width:thin;flex:none}#pills:empty{display:none}#pills button{white-space:nowrap;font-size:12px}#pills b{margin-left:8px;color:#08786d}#results{overflow:auto;flex:1;min-height:0;scrollbar-gutter:stable}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--w,228px)),1fr));gap:12px;align-content:start}#grid.list{grid-template-columns:1fr;gap:5px}.card{text-align:left;padding:0;overflow:hidden;border-radius:10px;box-shadow:0 2px 4px #17304404}.card:hover{box-shadow:0 2px 10px #16365719}.frame{display:grid;place-items:center;aspect-ratio:1.6;background:#e5edf1;color:#3d6077;font-weight:bold;position:relative;overflow:hidden}.frame img,.frame canvas{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}.film{background:#122532;color:#9ab5c6;font-size:12px}.film canvas{object-fit:contain}.dur{position:absolute;bottom:6px;right:6px;padding:2px 7px;background:#071722d9;color:white;border-radius:5px;font-weight:400;font-size:12px}.cap{padding:10px 12px;min-width:0}.cap>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cap small{margin-top:3px}.list .card{display:flex;align-items:center}.list .frame{flex:0 0 90px}.list .cap{flex:1}.list .cap b{font-size:14px}#heading{font-size:18px}#pg{width:70px}#note{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#scanState{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48vw}#zoom{width:95px;vertical-align:middle;accent-color:#08786d}dialog{border:0;border-radius:14px;padding:18px;background:#132e41;color:white;width:min(95vw,1480px);max-height:96vh}dialog::backdrop{background:#041422c9}dialog button{background:#21455b;border-color:#406071}dialog button:hover{color:#aaf6df}#stage{height:62vh;background:#071723;overflow:auto;display:grid;place-items:center;margin:12px 0}#stage img,#stage video{max-width:100%;max-height:62vh}#stage img{cursor:zoom-in}#stage .full{max-width:none;max-height:none;cursor:zoom-out}audio{width:min(720px,90%)}#path,#title{overflow-wrap:anywhere}#path{color:#baD4de;margin:12px 0}#meta{margin:12px 0}#warn{color:#a04a20}#warn:empty{display:none}#loading{color:#08786d}#reset{color:#08786d}#hint{font-size:12px;color:#607689}#info a{padding:0;border:0;background:none;text-decoration:underline}
 @media(max-width:1040px){body{grid-template-columns:190px minmax(0,1fr)}main{padding:12px;gap:8px}aside{padding:8px}#space{width:174px}.dates{gap:5px}#box{gap:5px;padding:8px}#pills{display:none}}
@@ -43,7 +43,7 @@ header{min-height:40px}
 @media(max-height:760px){#pills{display:none}#box{gap:6px;padding:8px}main{gap:7px}}
 @media(prefers-reduced-motion:reduce){#light.sweep{animation:none}}
 </style>
-<aside><h2><small>V9</small>磁盘管理</h2><nav id="nav"></nav></aside>
+<aside><h2><small>V10</small>盘迹 DiskTrail</h2><nav id="nav"></nav></aside>
 <main>
 <header><div class="tools"><select id="disk" aria-label="切换磁盘"><option>C:</option></select><div id="space"><small id="free"></small><progress id="bar" max="100"></progress></div></div><div class="tools"><span id="info"></span><select id="scanMode" aria-label="扫描方式" title="均衡模式使用最多 3 路读取，低占用模式使用 1 路。两种方式均扫描完整范围。"><option value="normal">均衡扫描</option><option value="quiet">低占用</option></select><button class="primary" id="scan">重新扫描</button></div></header>
 <section id="scanpanel" hidden><span id="light"></span><div class="details"><b id="activity"></b><span id="where"></span></div><div class="tools"><button id="pause">暂停</button><button id="cancel">取消扫描</button><button id="dismiss" hidden>关闭提示</button></div></section>
@@ -57,13 +57,23 @@ header{min-height:40px}
 </main>
 <dialog id="view"><div class="row"><b id="title"></b><button id="close">关闭　Esc</button></div><div id="stage"></div><div id="meta"></div><div id="path"></div><div class="row"><div class="tools"><button id="copy">复制路径</button><button id="locate">在资源管理器中显示</button></div><div class="tools"><button id="back">← 上一项</button><button id="forward">下一项 →</button></div></div></dialog>
 <script>
+if(location.protocol!=='http:' || location.hostname!=='127.0.0.1'){
+ document.body.style.cssText='display:grid;grid-template-columns:1fr;place-items:center;overflow:auto;padding:22px'
+ document.body.innerHTML='<section id="guide" style="width:min(600px,100%);padding:32px;background:white;border:1px solid #dae5ea;border-radius:16px"><b style="color:#08786d">盘迹 DiskTrail　/　V10</b><h1>请从 DiskManager.exe 启动</h1><p>你打开的是界面文件 ui.html。直接打开这个文件无法连接磁盘扫描服务。</p><ol style="line-height:2"><li>如果还在压缩包里，请先完整解压 ZIP。</li><li>从 app 文件夹返回上一级，保留 app 和 runtime 两个文件夹。</li><li>双击 <strong>DiskManager.exe</strong>，在新窗口选择盘符并点击“扫描磁盘”。</li></ol><p>找不到启动程序？请在 <a href="https://github.com/1452029728-code/DiskTrail/releases/latest" target="_blank" rel="noopener noreferrer">GitHub 发布页</a> 下载 Windows x64 便携包，别选 Source code。</p><small>可以关闭本页。无需另行安装 Python。</small></section>'
+}else{
 const $=id=>document.getElementById(id),node=(tag,text='',cls='')=>{let a=document.createElement(tag);a.textContent=text;a.className=cls;return a},val=id=>$(id).value,sz=s=>{let i=Math.min(4,Math.floor(Math.log2(Math.max(1,s))/10));return (s/1024**i).toFixed(i?2:0)+' '+['B','KiB','MiB','GiB','TiB'][i]},date=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),stamp=s=>{let d=new Date(s*1000);return date(d)+' '+d.toTimeString().slice(0,8)},path=r=>r[2]+'\\'+r[1]
 
 let k='全部文件',ver='',stats=[],bits={},rows=[],pg=0,idx=0,grid=false,seq=0,oid=0,busy=false,timer,activeDisk='C:',lastQuery,infoId=0
-let facets=new Map(),client=crypto.randomUUID(),findController=null,optsController=null
+let facets=new Map(),client=crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),findController=null,optsController=null
 function uri(cmd,params={}){return cmd+'?'+new URLSearchParams({disk:activeDisk,ver,...params})}
 async function call(cmd,params={},post=false,signal=undefined){
- let r=await fetch(uri(cmd,params),{signal,...(post?{method:'POST',headers:{'X-Local':'1'}}:{})})
+ let r
+ try{r=await fetch(uri(cmd,params),{signal,...(post?{method:'POST',headers:{'X-Local':'1'}}:{})})}
+ catch(e){
+  if(e.name==='AbortError')throw e
+  throw Error('无法连接本机扫描服务。请关闭这个窗口，重新双击解压目录里的 DiskManager.exe。')
+ }
+ if(r.status===403||r.status===404)throw Error('当前窗口的连接已失效，请重新双击 DiskManager.exe。')
  let o=await r.json();if(o.error)throw Error(o.error);return o
 }
 function warn(e){$('warn').textContent=e.message||e;$('loading').textContent=''}
@@ -372,7 +382,7 @@ async function poll(cmd='status'){
    }
   }
  }catch(e){
-  if(ticket==pollId){warn(cmd=='status'?'本地服务连接中断，请重新启动 V9。':e);$('scan').disabled=busy}
+  if(ticket==pollId){warn(e);$('scan').disabled=busy}
  }finally{if(ticket==pollId)schedule()}
 }
 $('dismiss').onclick=()=>$('scanpanel').hidden=true
@@ -391,4 +401,5 @@ async function launch(){
  schedule();setTimeout(disks,100)
 }
 launch()
+}
 </script></html>

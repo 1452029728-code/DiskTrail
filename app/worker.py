@@ -1,4 +1,4 @@
-"""V9 scanner. Runs independently of the local web service. No file bodies are read."""
+"""V10 scanner. Runs independently of the local web service. No file bodies are read."""
 import os,time,threading,sys,sqlite3,json,heapq,ctypes,collections,re
 from pathlib import Path
 from catalog import store,root,flags,kinds,describe,classify,drives,safe
@@ -224,7 +224,7 @@ def main():
     with open(store/'scan.lock','a+b') as lock:
         lock.seek(0)
         try:msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
-        except OSError:raise ValueError('另一个 V9 窗口正在扫描，请稍后再试')
+        except OSError:raise ValueError('另一个 V10 窗口正在扫描，请稍后再试')
         if '--pipe' in sys.argv:
             threading.Thread(target=commands,daemon=True).start()
         temp=target.with_suffix('.building')

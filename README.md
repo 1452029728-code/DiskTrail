@@ -1,23 +1,29 @@
 # 盘迹 DiskTrail
 
-**Windows 磁盘空间分析与文件检索工具** · Windows 10 / 11 x64 · 便携版 V9
+**Windows 磁盘空间分析与文件检索工具** · Windows 10 / 11 x64 · 便携版 V10
 
 C 盘突然少了几个 GB，想知道最近写入了什么？记得一段录屏的大概日期，却想不起文件名？盘迹可以按**创建时间、最后修改时间、文件大小和来源目录**交叉筛选，再通过图片缩略图、视频封面或完整路径确认文件。
 
-**[下载 Windows x64 便携版](https://github.com/1452029728-code/DiskTrail/releases/download/v9.0.0/DiskManager-Windows-x64-V9.zip)**　·　[版本说明](https://github.com/1452029728-code/DiskTrail/releases/tag/v9.0.0)　·　[使用说明](使用说明.txt)
+**[下载 Windows x64 便携版](https://github.com/1452029728-code/DiskTrail/releases/download/v10.0.0/DiskManager-Windows-x64-V10.zip)**　·　[版本说明](https://github.com/1452029728-code/DiskTrail/releases/tag/v10.0.0)　·　[使用说明](使用说明.txt)
 
 ![盘迹 V9 文件列表、双时间筛选与来源占用统计](docs/overview.png)
 
-*上图使用模拟文件演示。V9 窗口仍显示“磁盘管理”，启动文件为 `DiskManager.exe`。*
+*上图使用模拟文件演示。截图来自 V9，V10 已更新启动指引。启动文件为 `DiskManager.exe`。*
 
 ## 第一次使用
 
-1. 下载上方的 **DiskManager-Windows-x64-V9.zip**。GitHub 自动生成的 Source code 压缩包供开发者使用。
+1. 下载上方的 **DiskManager-Windows-x64-V10.zip**。GitHub 自动生成的 Source code 压缩包供开发者使用。
 2. 将整个 ZIP 解压到有写入权限的本地文件夹，保留 `app` 和 `runtime` 两个子目录。
 3. 双击 `DiskManager.exe`，在左上角选择盘符，点击右上角的 **扫描磁盘**。第一次使用时没有预置任何文件索引。
 4. 扫描完成后，点击左侧分类或上方来源按钮缩小范围。点击文件卡片可查看详情、复制路径或在资源管理器中定位原文件。
 
 便携包内置 Python。运行需要 Windows 10 / 11 x64、.NET Framework 4.8 和较新的 Edge 或 Chrome。当前可执行文件尚未签名。
+
+## 看见 Failed to fetch 或空白磁盘列表怎么办？
+
+如果地址栏以 `file://` 开头，说明你打开了网页文件。请关闭它，从 `app` 文件夹返回上一级，双击 **DiskManager.exe**。V10 会在误开网页时直接显示启动步骤。V9 用户也可用同样的方式正常启动。
+
+如果从启动程序打开后连接中断，请关闭旧窗口，再次运行启动程序。不要收藏或重复使用上一次的本机网址。若解压后没有启动程序，请确认下载的是 Windows x64 便携包，而非 GitHub 自动生成的源码包。
 
 ## 三个实用查法
 
@@ -80,10 +86,10 @@ C 盘突然少了几个 GB，想知道最近写入了什么？记得一段录屏
 
 ## 从源码构建
 
-在 Windows x64 上准备 PowerShell 7、CPython 3.13 x64、Pillow、psutil 和 .NET Framework 编译器。V9 使用 Python 3.13.9、Pillow 13.0.0 和 psutil 7.2.2 构建。将同版本的 Windows embeddable package (64-bit) 下载到本机后，在仓库根目录运行以下命令，将路径替换为实际位置。
+在 Windows x64 上准备 PowerShell 7、CPython 3.13 x64、Pillow、psutil 和 .NET Framework 编译器。V10 使用 Python 3.13.9、Pillow 13.0.0 和 psutil 7.2.2 构建。将同版本的 Windows embeddable package (64-bit) 下载到本机后，在仓库根目录运行以下命令，将路径替换为实际位置。
 
 ```powershell
 ./build.ps1 -PythonZip 'D:\Downloads\python-3.13.9-embed-amd64.zip'
 ```
 
-输出文件为 `dist/DiskManager-Windows-x64-V9.zip`。请使用干净的构建目录，避免打包运行后生成的索引。第三方组件许可文本随便携包提供。
+输出文件为 `dist/DiskManager-Windows-x64-V10.zip`。请使用干净的构建目录，避免打包运行后生成的索引。第三方组件许可文本随便携包提供。

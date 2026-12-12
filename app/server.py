@@ -1,4 +1,4 @@
-"""Local V9 server. The UI only reads committed snapshots. Scans never run on HTTP threads."""
+"""Local V10 server. The UI only reads committed snapshots. Scans never run on HTTP threads."""
 import contextlib,csv,datetime,http.server,io,json,os,secrets,shutil,sqlite3,subprocess,sys,threading,time,urllib.parse,re,collections
 from pathlib import Path
 from catalog import root,flags,kinds,dbpath,drives
@@ -205,7 +205,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if cmd in ('find','options'):return self.reply(fetch(d,cmd,q))
             with connection(d,q.get('ver')) as (db,_):
                 if cmd in ('export','skip'):
-                    self.send_response(200);self.send_header('Content-Type','text/csv; charset=utf-8');self.send_header('Content-Disposition','attachment; filename="Disk-'+d[0]+'-'+cmd+'-V9.csv"');self.send_header('Cache-Control','no-store');self.end_headers()
+                    self.send_response(200);self.send_header('Content-Type','text/csv; charset=utf-8');self.send_header('Content-Disposition','attachment; filename="Disk-'+d[0]+'-'+cmd+'-V10.csv"');self.send_header('Cache-Control','no-store');self.end_headers()
                     out=io.StringIO();out.write('\ufeff');w=csv.writer(out);w.writerow(['路径','原因'] if cmd=='skip' else ['完整路径','字节','创建时间','修改时间','分类'])
                     def date(t):return datetime.datetime.fromtimestamp(t).strftime('%Y-%m-%d %H:%M:%S')
                     for r in (db.execute('select * from err') if cmd=='skip' else search(db,q,True)):

@@ -1,6 +1,6 @@
 param([Parameter(Mandatory)][string]$PythonZip)
 $ErrorActionPreference='Stop'
-$dest=Join-Path $PSScriptRoot 'dist\DiskManager-V9'
+$dest=Join-Path $PSScriptRoot 'dist\DiskManager-V10'
 if(Test-Path $dest){throw '请在空白构建目录中运行，避免混入本地索引。'}
 $app=New-Item -ItemType Directory -Path "$dest\app" -Force
 $runtime=Join-Path $dest 'runtime'
@@ -22,4 +22,4 @@ if($LASTEXITCODE){throw 'launcher'}
 if($LASTEXITCODE){throw 'thumb'}
 & "$runtime\python.exe" -B -c "import sqlite3,psutil,PIL.Image,ctypes,http.server;print('Runtime OK')"
 if($LASTEXITCODE){throw 'runtime'}
-[IO.Compression.ZipFile]::CreateFromDirectory($dest,"$PSScriptRoot\dist\DiskManager-Windows-x64-V9.zip",[IO.Compression.CompressionLevel]::Optimal,$true)
+[IO.Compression.ZipFile]::CreateFromDirectory($dest,"$PSScriptRoot\dist\DiskManager-Windows-x64-V10.zip",[IO.Compression.CompressionLevel]::Optimal,$true)
