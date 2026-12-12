@@ -1,0 +1,61 @@
+// All paths use the same 24 px grid. File names and user data are always plain text.
+const symbols={
+ panel:'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16',
+ drive:'M3 13l2.6-8h12.8l2.6 8v5q0 1-1 1H4q-1 0-1-1Zm0 0h18M7 16h.1M10 16h.1',
+ down:'m6 9 6 6 6-6',left:'m15 6-6 6 6 6',right:'m9 6 6 6-6 6',
+ search:'M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 5 5',
+ scan:'M3 9V5a2 2 0 0 1 2-2h4m6 0h4a2 2 0 0 1 2 2v4m0 6v4a2 2 0 0 1-2 2h-4m-6 0H5a2 2 0 0 1-2-2v-4M2 12h20',
+ moon:'M21 14.3A9.5 9.5 0 0 1 9.7 3 9.4 9.4 0 1 0 21 14.3Z',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.7 1.7M18.3 18.3 20 20M4 20l1.7-1.7M18.3 5.7 20 4',
+ chart:'M20.7 14a9 9 0 1 1-10.7-10.7V14ZM14 2v8h8a9 9 0 0 0-8-8Z',
+ grid:'M4 4h6v6H4Zm10 0h6v6h-6ZM4 14h6v6H4Zm10 0h6v6h-6Z',
+ list:'M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11',
+ filter:'M4 7h6m4 0h6M4 17h10m4 0h2M10 5h4v4h-4Zm4 10h4v4h-4Z',
+ sort:'M7 20V4m-4 4 4-4 4 4M17 4v16m-4-4 4 4 4-4',
+ upArrow:'M12 20V4m-6 6 6-6 6 6',downArrow:'M12 4v16m-6-6 6 6 6-6',
+ export:'M4 15v4q0 1 1 1h14q1 0 1-1v-4M12 3v12m-5-5 5 5 5-5',
+ x:'m6 6 12 12M6 18 18 6',check:'m4 12 5 5 11-11',more:'M5 12h.1M12 12h.1M19 12h.1',
+ eye:'M2 12q10-16 20 0-10 16-20 0Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+ copy:'M9 9h12v12H9ZM5 15H3V3h12v2',
+ folder:'M3 6q0-1 1-1h5l2 2h9q1 0 1 1v10q0 1-1 1H4q-1 0-1-1Zm0 4h18',
+ trash:'M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15m-9 4v7m4-7v7',
+ erase:'M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15m-9 5 4 5m0-5-4 5',
+ reset:'M4 10A8 8 0 1 1 5 17M4 4v6h6',
+ help:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9 9a3 3 0 1 1 4 3q-1 .4-1 1.5m0 3.5v.1',
+ compact:'M4 5h16M4 10h16M4 15h16M4 20h16',
+ shield:'m12 2 8 3v6q0 7-8 11-8-4-8-11V5Zm-4 10 3 3 5-6',
+ files:'M7 3h8l5 5v10H7Zm8 0v5h5M3 7v14h13',
+ large:'m12 2 9 5v10l-9 5-9-5V7Zm0 10 9-5m-9 5L3 7m9 5v10M7.5 4.5l9 5',
+ chat:'M5 4h14q2 0 2 2v10q0 2-2 2H9l-6 3V6q0-2 2-2Zm2 7h.1m5 0h.1m5 0h.1',
+ camera:'M3 7h4l2-3h6l2 3h4v13H3Zm13 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
+ cloud:'M6 18a5 5 0 0 1-.5-10A7 7 0 0 1 19 9a4.5 4.5 0 0 1-.5 9Z',
+ image:'M3 4h18v16H3Zm0 13 6-6 4 4 3-3 5 5M16 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z',
+ audio:'M9 18a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0Zm0 0V5l11-2v13a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0M9 9l11-2',
+ video:'M3 5h18v14H3Zm7 4 5 3-5 3Z',
+ text:'M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h4',
+ pdf:'M5 3h9l5 5v13H5Zm3 13q6-6 4-9-2 7 4 8-5-2-8 1Z',
+ screen:'M3 4h18v12H3Zm9 12v4m-4 0h8M8 12l3-3 2 2 3-3',
+ word:'M3 4h18v16H3Zm4 5 2.5 7L12 10l2.5 6L17 9',
+ md:'M2 5h20v14H2Zm4 10V9l3 3 3-3v6m5-6v6m-2-2 2 2 2-2',
+ table:'M3 4h18v16H3Zm0 5h18M3 14h18M9 9v11',
+ book:'M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+ mail:'M3 5h18v14H3Zm0 0 9 8 9-8',subtitle:'M3 5h18v14H3Zm3 7h3m4 0h5M6 15h12',
+ design:'m4 20 2-6L17 3l4 4-11 11Zm10-14 4 4M3 21h17',
+ code:'m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
+ zip:'M5 3h14v18H5Zm6 0v3h2v3h-2v3h2v2m-3 0h4v3h-4Z',
+ install:'M4 12v8h16v-8M12 3v12m-4-4 4 4 4-4M4 8V4h3m10 0h3v4',
+ db:'M4 6a8 3 0 1 1 16 0 8 3 0 1 1-16 0Zm0 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
+ model:'M6 6h12v12H6Zm4 4h4v4h-4ZM10 3v3m4-3v3m-4 12v3m4-3v3M3 10h3m-3 4h3m12-4h3m-3 4h3',
+ log:'M4 4h16v16H4Zm0 9h4l2-4 4 7 2-3h4',
+ apps:'M4 4h6v6H4Zm13-1 4 4-4 4-4-4ZM4 14h6v6H4Zm10 0h6v6h-6Z',
+ cache:'m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5',
+ clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2',
+ other:'M4 5h16v14H4Zm4 5h8m-8 4h5'
+}
+function icon(key,size=18){
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path')
+ for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:size,height:size,fill:'none',stroke:'currentColor','stroke-width':key==='more'?3.6:1.75,'stroke-linejoin':'round','stroke-linecap':'round','aria-hidden':'true'}))svg.setAttribute(k,v)
+ path.setAttribute('d',symbols[key]||symbols.other)
+ svg.append(path)
+ return svg
+}

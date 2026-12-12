@@ -1,474 +1,159 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>盘迹 DiskTrail · V11</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#183346;font:14px/1.5 "Microsoft YaHei UI",sans-serif;display:grid;grid-template-columns:235px minmax(0,1fr);height:100vh;overflow:hidden}aside{background:#132e41;color:#e9f2f4;overflow:auto;scrollbar-width:thin;scrollbar-color:#496274 transparent;padding:16px 13px}aside h2{margin:3px 10px 14px;font-size:19px;letter-spacing:1px}aside small{color:#8dd8cc;float:right;font-size:11px;margin-top:6px}aside label{display:block;color:#96b4c4;margin:17px 10px 6px;font-size:12px}button,input,select,a{font:inherit;color:inherit;border:1px solid #d6e0e6;background:white;border-radius:7px;padding:7px 10px;min-width:0;text-decoration:none}button,select,a{cursor:pointer}button:hover,a:hover{border-color:#168479;color:#007269}button:disabled{opacity:.5;cursor:default}nav button{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:7px 10px}nav button span{font-size:12px;color:#b0c5ce;font-variant-numeric:tabular-nums}nav button:hover{background:#20445a;color:white}nav .active,.primary,.primary:hover{color:white;background:#08786d;border-color:#08786d}nav .active span{color:#e4fffa}main{display:flex;flex-direction:column;padding:20px 25px 12px;min-width:0;min-height:0;gap:12px}header,.row,.filters,footer,.tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header,.row,footer{justify-content:space-between}header strong{font-size:21px}small,#note,#info{color:#607689;font-size:12px}#space{width:240px}progress{display:block;width:100%;height:9px;accent-color:#09867a}#disk{font-size:16px;font-weight:bold}#q{flex:1;min-width:155px}#app,#area,#ext{max-width:165px}#ext{max-width:132px}#size{width:94px}#box{padding:12px;background:#fff;border:1px solid #dfe7ed;border-radius:12px;display:grid;gap:10px}.dates{display:flex;flex-wrap:wrap;gap:8px 22px}.dates label{display:flex;gap:6px;align-items:center;font-size:13px}.dates input,.dates select{padding:5px;font-size:12px}#pills{display:flex;gap:8px;overflow:auto;scrollbar-width:thin;flex:none}#pills:empty{display:none}#pills button{white-space:nowrap;font-size:12px}#pills b{margin-left:8px;color:#08786d}#results{overflow:auto;flex:1;min-height:0;scrollbar-gutter:stable}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--w,228px)),1fr));gap:12px;align-content:start}#grid.list{grid-template-columns:1fr;gap:5px}.card{text-align:left;padding:0;overflow:hidden;border-radius:10px;box-shadow:0 2px 4px #17304404}.card:hover{box-shadow:0 2px 10px #16365719}.frame{display:grid;place-items:center;aspect-ratio:1.6;background:#e5edf1;color:#3d6077;font-weight:bold;position:relative;overflow:hidden}.frame img,.frame canvas{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}.film{background:#122532;color:#9ab5c6;font-size:12px}.film canvas{object-fit:contain}.dur{position:absolute;bottom:6px;right:6px;padding:2px 7px;background:#071722d9;color:white;border-radius:5px;font-weight:400;font-size:12px}.cap{padding:10px 12px;min-width:0}.cap>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cap small{margin-top:3px}.list .card{display:flex;align-items:center}.list .frame{flex:0 0 90px}.list .cap{flex:1}.list .cap b{font-size:14px}#heading{font-size:18px}#pg{width:70px}#note{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#scanState{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48vw}#zoom{width:95px;vertical-align:middle;accent-color:#08786d}dialog{border:0;border-radius:14px;padding:18px;background:#132e41;color:white;width:min(95vw,1480px);max-height:96vh}dialog::backdrop{background:#041422c9}dialog button{background:#21455b;border-color:#406071}dialog button:hover{color:#aaf6df}#stage{height:62vh;background:#071723;overflow:auto;display:grid;place-items:center;margin:12px 0}#stage img,#stage video{max-width:100%;max-height:62vh}#stage img{cursor:zoom-in}#stage .full{max-width:none;max-height:none;cursor:zoom-out}audio{width:min(720px,90%)}#path,#title{overflow-wrap:anywhere}#path{color:#baD4de;margin:12px 0}#meta{margin:12px 0}#warn{color:#a04a20}#warn:empty{display:none}#loading{color:#08786d}#reset{color:#08786d}#hint{font-size:12px;color:#607689}#info a{padding:0;border:0;background:none;text-decoration:underline}
-@media(max-width:1040px){body{grid-template-columns:190px minmax(0,1fr)}main{padding:12px;gap:8px}aside{padding:8px}#space{width:174px}.dates{gap:5px}#box{gap:5px;padding:8px}#pills{display:none}}
-@media(max-height:640px){main{overflow:auto}#results{min-height:230px}}
-.wrap{position:relative;min-width:0}.card{width:100%;height:100%}.pick{width:17px;height:17px;position:absolute;top:5px;left:5px;accent-color:#08786d;cursor:pointer}.wrap:has(.pick:checked) .card{border-color:#08786d;background:#e5f6f3}#picked{font-size:12px;font-weight:600;color:#11685f}footer button{font-size:12px}footer .tools{gap:5px}#note{max-width:35vw}#note:has(+.tools #copyAll:not([hidden])){display:none}
- 
-body{font-family:"Microsoft YaHei UI",sans-serif}
-main{gap:10px;padding-top:16px}
-header{min-height:40px}
-#scanpanel[hidden],[hidden]{display:none!important}
-#scanpanel{background:#e3f1ef;border:1px solid #bcded9;color:#20473f;display:flex;align-items:center;padding:10px 13px;border-radius:10px;gap:12px;flex:none}
-#scanpanel.paused{background:#fff5df;border-color:#ead6ac;color:#785014}
-#scanpanel.error{background:#fdf1eb;border-color:#ecd4c8;color:#8b3921}
-#scanpanel div.details{flex:1;min-width:0}#scanpanel .tools{flex:none}
-#scanpanel #activity,#scanpanel #where{white-space:nowrap;display:block;text-overflow:ellipsis;overflow:hidden}
-#scanpanel #where{font-size:12px;margin-top:2px}
-#light{height:9px;width:9px;flex:none;border-radius:50%;background:#068876}
-.paused #light{background:#bd7b0f}.error #light{background:#a04720}
-#light.sweep{animation:sweep 1.4s ease-in-out infinite}@keyframes sweep{50%{opacity:.25;box-shadow:0 0 0 5px #06887633}}
-#scanMode{background:#fff;max-width:108px}
-#pills{min-height:32px}#pills button.chosen{border-color:#08786d;background:#edfaf8}
-#grid{gap:9px}.list .frame{flex:0 0 86px}.list .cap{padding:8px 12px}
-.list .frame:not(.film){font-size:12px;color:#316278;background:#e6f0f4}
-#grid.list .cap{display:grid;grid-template-columns:minmax(0,1fr) 180px 245px;column-gap:10px;align-items:baseline}
-#grid.list .cap small:last-child{grid-column:1/-1}
-#grid.list .cap small{margin-top:0}
-#grid.list .card{min-height:58px}
-#grid .card{box-shadow:none}
-#results{overscroll-behavior:contain}
-#grid .film{min-height:0}
-#note{min-width:0;max-width:48vw}
-#heading{font-size:17px}
-#count{font-variant-numeric:tabular-nums}
-#grid.changing{opacity:.65;pointer-events:none}
-#scan:hover{color:#fff}
-#empty{padding:30px 5px;grid-column:1/-1;color:#46616b;font-size:15px}
-#empty b{display:block;color:#122e41;margin-bottom:6px}
-#scanpanel button{padding:6px 12px}
-#info a{text-underline-offset:3px}
-#hint{font-size:12px}
-@media(max-width:1210px){#grid.list .cap{display:block}#info{font-size:11px}#space{width:180px}#note{display:none}}
-@media(max-height:760px){#pills{display:none}#box{gap:6px;padding:8px}main{gap:7px}}
-@media(prefers-reduced-motion:reduce){#light.sweep{animation:none}}
-#actions:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#e2f3ef;border-radius:10px}
-#actions #picked{margin-right:auto}.danger{color:#ab3025;background:#fff5f4;border-color:#e7b5af}
-#confirm{width:min(710px,94vw);background:white;color:#183346;padding:24px}
-#confirm h2{margin:0}#files{overflow:auto;max-height:40vh;margin:16px 0}
-#files>div{overflow-wrap:anywhere;padding:8px;border-bottom:1px solid #e3eaee;white-space:pre-wrap}
-#files button{margin-right:10px}#confirm .tools{justify-content:flex-end}
-#execute.danger{background:#b33125;color:white}#execute:disabled{opacity:.45}
-#confirm::backdrop{background:#0c243999}
-</style>
-<aside><h2><small>V11</small>盘迹 DiskTrail</h2><nav id="nav"></nav></aside>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>盘迹 DiskTrail · V12</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="blank">
+<noscript>请完整解压软件包，双击 DiskManager.exe，并在浏览器中启用 JavaScript。</noscript>
+<aside id="sidebar">
+ <div class="brand"><img src="mark.svg" width="37" height="37" alt=""><strong>盘迹</strong><b>DiskTrail</b><small>V12</small></div>
+ <nav id="nav" aria-label="文件分类"></nav>
+ <div id="sideEnd"><button id="density" data-icon="compact">紧凑列表</button><button class="icon" id="help" title="使用帮助与快捷键" data-icon="help"></button></div>
+</aside>
+<button id="shade" aria-label="关闭侧栏" hidden></button>
 <main>
-<header><div class="tools"><select id="disk" aria-label="切换磁盘"><option>C:</option></select><div id="space"><small id="free"></small><progress id="bar" max="100"></progress></div></div><div class="tools"><span id="info"></span><select id="scanMode" aria-label="扫描方式" title="均衡模式使用最多 3 路读取，低占用模式使用 1 路。两种方式均扫描完整范围。"><option value="normal">均衡扫描</option><option value="quiet">低占用</option></select><button class="primary" id="scan">重新扫描</button></div></header>
-<section id="scanpanel" hidden><span id="light"></span><div class="details"><b id="activity"></b><span id="where"></span></div><div class="tools"><button id="pause">暂停</button><button id="cancel">取消扫描</button><button id="dismiss" hidden>关闭提示</button></div></section>
-<div id="box">
-<div class="filters"><input id="q" type="search" placeholder="搜索文件名、路径，空格分隔关键词"><select id="app" title="按软件或来源目录筛选"></select><select id="area" title="文件位置"></select><select id="ext" title="扩展名"></select><input id="size" type="number" min="0" step="any" placeholder="最小 MiB" title="最小文件大小（MiB）"><button id="reset">清空筛选</button></div>
-<div class="dates" id="dates"></div></div>
-<div class="row"><div><b id="heading">全部文件</b>　<span id="count"></span> <small id="loading"></small></div><div class="tools"><input id="zoom" type="range" min="160" max="500" value="228" title="预览尺寸"><select id="sort"><option value="s">大小 ↓</option><option value="small">大小 ↑</option><option value="c">创建时间 ↓</option><option value="born">创建时间 ↑</option><option value="t">修改时间 ↓</option><option value="old">修改时间 ↑</option><option value="name">文件名</option></select><button id="mode">网格</button><a id="export">导出 CSV</a></div></div>
-<div id="pills"></div><div id="warn"></div>
-<div id="results"><div id="grid"></div></div>
-<div id="actions" hidden><span id="picked"></span><button id="showPicked">打开所在位置</button><button id="recycle">移入回收站</button><button class="danger" id="permanent">永久删除</button></div>
-<footer><div id="note">排除桌面 · 分类可重叠 · 大小按路径统计</div><div class="tools"><button id="pickPage">选择本页</button><button id="copyAll" hidden>复制所选路径</button><button id="deselect" hidden>清空选择</button><button id="prev">上一页</button><input id="pg" type="number" min="1" value="1"><span id="pages"></span><button id="next">下一页</button></div></footer>
+ <header>
+  <button id="toggleSide" class="icon" data-icon="panel" title="切换分类栏"></button>
+  <div id="driveSlot"><label id="drive" data-icon="drive"><select id="disk" aria-label="选择磁盘"><option value="C:">本地磁盘 (C:)</option></select><i data-icon="down"></i></label></div>
+  <label id="search" class="search" data-icon="search"><input id="q" maxlength="512" type="search" placeholder="搜索文件名或路径，空格分隔关键词" autocomplete="off" aria-label="搜索文件名或路径"><kbd>Ctrl K</kbd></label>
+  <div class="spacer"></div>
+  <button id="overviewToggle" class="icon" data-icon="chart" title="收起概览"></button>
+  <button id="theme" class="icon" data-icon="moon" title="切换深色模式"></button>
+  <div id="scanSlot"><div id="scanner"><button id="scan" data-icon="scan"><span id="scanText">重新扫描</span></button><label id="modeLabel"><select id="scanMode" aria-label="选择扫描模式"><option value="normal">均衡扫描</option><option value="quiet">低占用扫描</option></select><i data-icon="down"></i></label></div></div>
+ </header>
+ <div id="workspace">
+  <section id="welcome">
+   <div class="sky"><img src="drive.svg" alt=""><div class="local" data-icon="shield">文件索引仅保存在本机</div></div>
+   <div id="start">
+    <h1>选择要扫描的磁盘</h1><p>查找大文件，按来源和时间整理磁盘空间。</p>
+    <div id="startDisk"></div>
+    <div id="startCapacity"><div class="track"><i></i></div><small></small></div>
+    <div id="startScan"></div>
+    <small id="modeHint"></small>
+   </div>
+  </section>
+  <section id="overview">
+   <div class="sky" id="capacity">
+    <img src="drive.svg" alt="">
+    <div class="volume"><span id="volumeName"></span><span class="sep">/</span>可用空间</div>
+    <div id="free"></div>
+    <div class="track" role="meter" aria-label="磁盘已用比例" aria-valuemin="0" aria-valuemax="100"><i id="bar"></i></div>
+    <div id="usage"></div>
+   </div>
+   <div id="sources" class="sheet">
+    <div class="row"><h2>来源占用</h2><small id="sourceScope"></small><div class="spacer"></div><button class="link" id="showSources">查看全部<i data-icon="right"></i></button></div>
+    <div id="segments"></div><div id="pills"></div>
+   </div>
+  </section>
+  <section id="scanpanel" hidden>
+   <span id="light" data-icon="scan"></span>
+   <div class="details"><b id="activity" role="status"></b><small id="where"></small></div>
+   <div class="tools"><button id="pause">暂停</button><button id="cancel">取消扫描</button><button id="dismiss" class="icon" title="关闭提示" data-icon="x" hidden></button></div>
+  </section>
+  <div id="warn" role="alert"></div>
+  <section id="library" class="sheet">
+   <div id="toolbar">
+    <div id="headingGroup"><h1 id="heading">全部文件</h1><span id="count" aria-live="polite"></span><span id="loading" role="status"></span></div>
+    <div class="tools">
+     <button id="filterBtn" data-icon="filter" title="按时间、大小、格式和来源筛选"><span>筛选</span><b hidden id="filterCount"></b></button>
+     <label id="sortLabel" data-icon="sort"><select id="sort" aria-label="文件排序">
+      <option value="s">大小降序</option><option value="small">大小升序</option><option value="t">最近修改</option><option value="old">最早修改</option><option value="c">最近创建</option><option value="born">最早创建</option><option value="name">名称升序</option><option value="reverse">名称降序</option>
+     </select><i data-icon="down"></i></label>
+     <div id="switch"><button class="icon" id="listMode" data-icon="list" title="列表视图"></button><button class="icon" id="gridMode" data-icon="grid" title="网格视图"></button></div>
+     <input id="zoom" type="range" min="160" max="500" value="226" aria-label="预览尺寸" title="预览尺寸" hidden>
+     <a id="export" data-icon="export" title="导出全部匹配结果为 CSV"><span>导出 CSV</span></a>
+    </div>
+   </div>
+   <div id="chips" hidden></div>
+   <div id="columns"><input type="checkbox" id="all" aria-label="选择本页" title="选择本页"><div class="layout">
+    <button data-sort="name">文件名称</button><button data-sort="s">大小</button><span class="sourceColumn">来源</span><button class="created" data-sort="c">创建时间</button><button class="modified" data-sort="t">修改时间</button>
+   </div></div>
+   <div id="results"><div id="grid"></div></div>
+   <div id="actions" hidden>
+    <button class="icon" id="deselect" title="清空选择" data-icon="x"></button><button id="picked" title="核对所选文件" aria-haspopup="dialog"></button>
+    <div class="spacer"></div><button id="copyAll" data-icon="copy" title="复制所选路径"><span>复制路径</span></button>
+    <button id="showPicked" data-icon="folder">打开所在位置</button>
+    <button id="recycle" data-icon="trash">移入回收站</button>
+    <button class="danger" id="permanent" data-icon="erase">永久删除</button>
+   </div>
+   <footer>
+    <button id="pickPage">选择本页</button><div id="info"></div><div class="spacer"></div>
+    <div class="tools"><button class="icon" id="prev" title="上一页" data-icon="left"></button><input id="pg" aria-label="跳转到页码" type="number" min="1" value="1"><span id="pages"></span><button class="icon" id="next" title="下一页" data-icon="right"></button></div>
+   </footer>
+  </section>
+ </div>
 </main>
-<dialog id="confirm"><h2 id="question"></h2><p id="summary"></p><div id="files"></div><div class="tools"><input id="phrase" autocomplete="off" placeholder="输入“删除”以确认" aria-label="输入删除以确认"><button id="cancelAction" autofocus>取消</button><button id="execute"></button></div></dialog>
-<dialog id="view"><div class="row"><b id="title"></b><button id="close">关闭　Esc</button></div><div id="stage"></div><div id="meta"></div><div id="path"></div><div class="row"><div class="tools"><button id="copy">复制路径</button><button id="locate">打开所在位置</button><button id="oneRecycle">移入回收站</button><button class="danger" id="onePermanent">永久删除</button></div><div class="tools"><button id="back">← 上一项</button><button id="forward">下一项 →</button></div></div></dialog>
+<dialog id="filters" class="drawer" aria-labelledby="filterTitle">
+ <form id="filterForm">
+  <div class="dialogTitle"><h2 id="filterTitle" data-icon="filter">筛选文件</h2><button type="button" class="icon" data-close title="关闭筛选" data-icon="x"></button></div>
+  <div class="scrollBody">
+   <div id="dates"></div><p id="dateError" role="alert"></p>
+   <label>最小文件大小<div class="inputWithUnit"><input id="size" type="number" min="0" step="any" placeholder="不限"><small>MiB</small></div></label>
+   <div id="sizeSteps" class="steps"><button type="button" data-size="">不限</button><button type="button" data-size="10">10 MiB</button><button type="button" data-size="100">100 MiB</button><button type="button" data-size="1024">1 GiB</button><button type="button" data-size="5120">5 GiB</button></div>
+   <label>软件及来源<select id="app"></select></label>
+   <label>文件位置<select id="area"></select></label>
+   <label>扩展名<select id="ext"></select></label>
+  </div>
+  <div class="foot"><button type="button" id="reset" data-icon="reset">重置条件</button><button class="primary" type="submit" id="apply">应用筛选</button></div>
+ </form>
+</dialog>
+<dialog id="ranking" class="drawer" aria-labelledby="rankTitle">
+ <div class="dialogTitle"><h2 id="rankTitle">全部来源</h2><button class="icon" data-close data-icon="x" title="关闭来源"></button></div>
+ <p id="rankScope"></p>
+ <label class="search" data-icon="search"><input id="rankQuery" type="search" aria-label="搜索来源" placeholder="搜索软件或来源" autofocus></label>
+ <div id="rankList" class="scrollBody"></div>
+ <div class="foot"><button id="unfilterApp">取消来源筛选</button><button id="moreSources">加载更多</button></div>
+</dialog>
+<dialog id="basket" class="drawer" aria-labelledby="basketTitle">
+ <div class="dialogTitle"><h2 id="basketTitle">已选文件</h2><button class="icon" data-close data-icon="x" title="关闭所选文件"></button></div>
+ <p id="basketCount"></p>
+ <label class="search" data-icon="search"><input id="basketQuery" type="search" aria-label="在已选文件中查找" placeholder="搜索已选文件名或路径" autofocus></label>
+ <div id="basketList" class="scrollBody"></div>
+ <div class="foot"><button id="basketMore">加载更多</button><button class="primary" data-close>完成</button></div>
+</dialog>
+<dialog id="confirm" aria-labelledby="question">
+ <div class="dialogTitle"><h2 id="question"></h2></div><p id="summary"></p><div id="files"></div>
+ <div class="foot"><input id="phrase" autocomplete="off" placeholder="输入“删除”以确认" aria-label="输入删除以确认"><button id="cancelAction" autofocus>取消</button><button id="execute"></button></div>
+</dialog>
+<dialog id="view" aria-labelledby="title">
+ <div class="dialogTitle"><div id="fileMark"></div><h2 id="title"></h2><button id="addPick" class="icon" title="选中此文件" data-icon="check"></button><button id="close" class="icon" data-icon="x" title="关闭 (Esc)" autofocus></button></div>
+ <div id="stage"></div><div id="meta"></div><div id="path"></div>
+ <div class="foot">
+  <button id="copy" data-icon="copy" title="复制路径"><span>复制路径</span></button>
+  <button id="locate" data-icon="folder">打开所在位置</button><button id="oneRecycle" data-icon="trash">移入回收站</button><button class="danger" id="onePermanent" data-icon="erase">永久删除</button>
+  <div class="spacer"></div>
+  <button class="icon" id="back" title="上一项 (←)" data-icon="left"></button><small id="position"></small><button class="icon" id="forward" title="下一项 (→)" data-icon="right"></button>
+ </div>
+</dialog>
+<dialog id="tips" aria-labelledby="tipsTitle">
+ <div class="dialogTitle"><h2 id="tipsTitle">浏览与快捷键</h2><button class="icon" data-icon="x" title="关闭帮助" data-close></button></div>
+ <div class="shortcuts">
+  <span>搜索文件名或路径</span><kbd>Ctrl K</kbd><span>打开筛选面板</span><kbd>Ctrl Shift F</kbd>
+  <span>选择本页</span><kbd>Ctrl A</kbd><span>连续选择</span><kbd>Shift + 点击复选框</kbd>
+  <span>预览时切换文件</span><kbd>←　→</kbd><span>关闭浮层或取消选择</span><kbd>Esc</kbd>
+ </div>
+ <p>右键文件或点击「···」可快速定位、复制路径和管理文件。跨页勾选会保留，点击「已选」可核对路径或移除误选项。</p>
+ <p>扫描默认排除桌面、软件自身目录和重定向链接。分类可重叠，按路径统计的文件大小可能和磁盘实际占用不同。</p>
+</dialog>
+<div id="menu" hidden aria-label="文件操作">
+ <button data-action="view" data-icon="eye">查看详情</button><button data-action="show" data-icon="folder">打开所在位置</button>
+ <button data-action="copy" data-icon="copy">复制路径</button><hr>
+ <button data-action="recycle" data-icon="trash">移入回收站</button><button data-action="permanent" data-icon="erase">永久删除</button>
+</div>
+<div id="sourceTip" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script type="application/json" id="boot">__BOOT__</script>
 <script>
-if(location.protocol!=='http:' || location.hostname!=='127.0.0.1'){
+if(location.protocol!=='http:'||location.hostname!=='127.0.0.1'){
  document.body.style.cssText='display:grid;grid-template-columns:1fr;place-items:center;overflow:auto;padding:22px'
- document.body.innerHTML='<section id="guide" style="width:min(600px,100%);padding:32px;background:white;border:1px solid #dae5ea;border-radius:16px"><b style="color:#08786d">盘迹 DiskTrail　/　V11</b><h1>请从 DiskManager.exe 启动</h1><p>你打开的是界面文件 ui.html。直接打开这个文件无法连接磁盘扫描服务。</p><ol style="line-height:2"><li>如果还在压缩包里，请先完整解压 ZIP。</li><li>从 app 文件夹返回上一级，保留 app 和 runtime 两个文件夹。</li><li>双击 <strong>DiskManager.exe</strong>，在新窗口选择盘符并点击“扫描磁盘”。</li></ol><p>找不到启动程序？请在 <a href="https://github.com/1452029728-code/DiskTrail/releases/latest" target="_blank" rel="noopener noreferrer">GitHub 发布页</a> 下载 Windows x64 便携包，别选 Source code。</p><small>可以关闭本页。无需另行安装 Python。</small></section>'
-}else{
-const $=id=>document.getElementById(id),node=(tag,text='',cls='')=>{let a=document.createElement(tag);a.textContent=text;a.className=cls;return a},val=id=>$(id).value,sz=s=>{let i=Math.min(4,Math.floor(Math.log2(Math.max(1,s))/10));return (s/1024**i).toFixed(i?2:0)+' '+['B','KiB','MiB','GiB','TiB'][i]},date=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),stamp=s=>{let d=new Date(s*1000);return date(d)+' '+d.toTimeString().slice(0,8)},path=r=>r[2]+'\\'+r[1]
-
-let k='全部文件',ver='',stats=[],bits={},rows=[],pg=0,idx=0,grid=false,seq=0,oid=0,busy=false,timer,activeDisk='C:',lastQuery,infoId=0
-let facets=new Map(),client=crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),findController=null,optsController=null
-function uri(cmd,params={}){return cmd+'?'+new URLSearchParams({disk:activeDisk,ver,...params})}
-async function call(cmd,params={},post=false,signal=undefined,body=undefined){
- let r
- try{r=await fetch(uri(cmd,params),{signal,...(post?{method:'POST',body,headers:{'X-Local':'1'}}:{})})}
- catch(e){
-  if(e.name==='AbortError')throw e
-  throw Error('无法连接本机扫描服务。请关闭这个窗口，重新双击解压目录里的 DiskManager.exe。')
- }
- if(r.status===403||r.status===404)throw Error('当前窗口的连接已失效，请重新双击 DiskManager.exe。')
- let o=await r.json();if(o.error)throw Error(o.error);return o
+ document.body.innerHTML='<section id="guide" style="width:min(600px,100%);padding:32px;border:1px solid #dae5ea;border-radius:16px"><b>盘迹 DiskTrail　/　V12</b><h1>请从 DiskManager.exe 启动</h1><p>你打开的是界面文件 ui.html。直接打开这个文件无法连接磁盘扫描服务。</p><ol style="line-height:2"><li>如果还在压缩包里，请先完整解压 ZIP。</li><li>从 app 文件夹返回上一级，保留 app 和 runtime 两个文件夹。</li><li>双击 <strong>DiskManager.exe</strong>，在新窗口选择盘符并点击“扫描磁盘”。</li></ol><p>找不到启动程序？请在 <a href="https://github.com/1452029728-code/DiskTrail/releases/latest" target="_blank" rel="noopener noreferrer">GitHub 发布页</a> 下载 Windows x64 便携包，别选 Source code。</p><small>可以关闭本页。无需另行安装 Python。</small></section>'
 }
-function warn(e){$('warn').textContent=e.message||e;$('loading').textContent=''}
-window.onunhandledrejection=e=>{if(e.reason?.name!='AbortError')warn(e.reason)}
-function has(r,t){return !!(BigInt(r[6])&(bits[t]||0n))}
-let fields=['q','ext','area','app','size','sort','c1','c2','t1','t2']
-for(let [id,txt] of [['c','创建时间'],['t','最后修改']]){
- let l=node('label',txt),sel=node('select');sel.id=id+'preset'
- for(let [value,name] of [['','不限'],['1','今天'],['2','近 2 天'],['7','近 7 天'],['30','近 30 天'],['90','近 90 天'],['custom','自定义']])sel.add(new Option(name,value))
- l.append(sel)
- for(let j of [1,2]){let a=node('input');a.type='date';a.id=id+j;a.title=txt+(j==1?'起始日':'结束日（含）');a.onchange=()=>{sel.value=val(id+'1')||val(id+'2')?'custom':'';find()};if(j==2)l.append('至');l.append(a)}
- sel.onchange=()=>{if(sel.value=='custom')return;let d=new Date();$(id+'2').value=sel.value?date(d):'';d.setDate(d.getDate()-Number(sel.value)+1);$(id+'1').value=sel.value?date(d):'';find()}
- $('dates').append(l)
-}
-function replace(id,title,options){let f=document.createDocumentFragment();f.append(new Option(title,''));for(let [v,t] of options)f.append(new Option(t,v));$(id).replaceChildren(f)}
-function initNav(){
- let nav=$('nav');nav.replaceChildren();bits={};stats.forEach(([t],i)=>bits[t]=1n<<BigInt(i))
- const order=[0,1,2,3,4,5,9,12,13,6,7,8,14,10,11,15,26,27,16,17,18,19,20,21,22,23,24,25,28,29,30,33,31,32]
- const groups={0:'概览',6:'图片与影音',9:'文档与资料',18:'工程与软件',26:'存储与维护'}
- order.forEach((i,j)=>{if(groups[j])nav.append(node('label',groups[j]));let [t,n,s]=stats[i],b=node('button',t);b.dataset.k=t;b.title=n.toLocaleString()+' 项 · '+sz(s);b.append(node('span',n.toLocaleString()));b.onclick=()=>{if(k===t)return;k=t;grid=['视频','照片及图片','屏幕截图'].includes(k);selectKind()};nav.append(b)})
-}
-
-function controls(on){
- for(let id of ['app','ext','area','mode','size','sort','q','reset','pg'])$(id).disabled=!on
- for(let input of $('dates').querySelectorAll('input,select'))input.disabled=!on
-}
-function abortUI(){
- seq++;oid++;findController?.abort();optsController?.abort();clearTimeout(timer)
- resetFrames();picks.clear();rows=[];syncPicks()
- if($('view').open)$('view').close()
- $('grid').classList.remove('changing');$('grid').replaceChildren()
- $('pills').replaceChildren();$('export').removeAttribute('href')
- $('count').textContent='';$('warn').textContent=''
-}
-async function info(o=null,preserve=false){
- const my=++infoId
- if(!o)o=await call('info')
- if(my!==infoId)return
- const saved=preserve?Object.fromEntries(fields.map(x=>[x,val(x)])):{}
- abortUI();facets.clear();stats=o.stats;ver=o.version||''
- $('free').textContent='可用 '+sz(o.space[2])+' / '+sz(o.space[0]);$('bar').value=o.space[1]*100/o.space[0]
- $('info').replaceChildren();$('loading').textContent='';controls(!!ver)
- $('scan').textContent=ver?'重新扫描':'扫描磁盘';$('scan').disabled=busy
- if(!ver){
-  $('nav').replaceChildren();$('pg').value=1;$('next').disabled=$('prev').disabled=true
-  $('heading').textContent=activeDisk;$('pages').textContent=''
-  let empty=node('div');empty.id='empty'
-  empty.append(node('b',activeDisk+' 还没有索引'),'点击右上角“扫描磁盘”开始。扫描期间可随时切换到已有索引的磁盘。');$('grid').append(empty)
-  for(let x of ['app','area','ext'])replace(x,'全部',[])
-  return
- }
- let a=node('a',o.info[2]+' 处未覆盖');a.href=uri('skip')
- $('info').append('索引 '+o.info[0]+' · ',a)
- facets.set('全部文件',o.facets)
- initNav()
- await selectKind(preserve?null:o.first,saved)
-}
-function selectOptions(id,title,values,selected){
- let box=$(id)
- const populate=()=>{box.onfocus=box.onpointerdown=null;replace(id,title,values);if(selected&&values.some(x=>x[0]===selected))box.value=selected}
- if(values.length<=120||selected)populate()
- else{replace(id,title,[]);box.onfocus=box.onpointerdown=populate}
-}
-function applyFacets(o,saved){
- selectOptions('app','全部软件及来源',o.apps.map(([a,s])=>[a,a+' · '+sz(s)]),saved.app)
- selectOptions('area','全部位置',o.areas.map(a=>[a,a]),saved.area)
- selectOptions('ext','全部格式',o.formats.map(([e,n])=>[e,e+' ('+n+')']),saved.ext)
- for(let x of ['app','area','ext'])$(x).disabled=false
- $('pills').replaceChildren()
- for(let [a,s] of o.apps.slice(0,6)){
-  let b=node('button',a);b.append(node('b',sz(s)));b.dataset.name=a
-  b.onclick=()=>{$('app').onfocus?.();$('app').value=val('app')==a?'':a;find()};b.title='本分类的来源总量，点击筛选';$('pills').append(b)
- }
-}
-async function selectKind(first=null,saved={}){
- let my=++oid;optsController?.abort();optsController=new AbortController()
- for(let b of $('nav').querySelectorAll('button'))b.classList.toggle('active',b.dataset.k==k)
- $('heading').textContent=k;$('heading').title=k=='迁移暂存'?'由迁移程序暂存的资料，请先核对迁移状态。':''
- $('pills').replaceChildren()
- for(let x of ['app','area','ext']){$(x).onfocus=$(x).onpointerdown=null;replace(x,'加载中…',[]);$(x).disabled=true}
- let promise=facets.get(k)
- if(!promise)promise=call('options',{k},false,optsController.signal)
- const wait=!!(saved.app||saved.ext||saved.area)
- if(!wait)find(0,first)
- let o=await promise;if(my!=oid)return
- facets.set(k,o);applyFacets(o,saved)
- if(wait)await find()
-}
-async function find(page=0,first=null){
- if(!ver)return
- clearTimeout(timer);findController?.abort()
- let my=++seq
- findController=new AbortController()
- $('warn').textContent='';$('export').removeAttribute('href')
- let q={k,pg:page};for(let f of fields)q[f]=val(f)
- for(let f of ['c','t'])if(q[f+1]&&q[f+2]&&q[f+1]>q[f+2]){
-  warn('起始日期晚于结束日期，请调整。');resetFrames();$('grid').replaceChildren();rows=[];syncPicks();$('count').textContent='';return
- }
- for(let b of $('pills').children)b.classList.toggle('chosen',q.app==b.dataset.name)
- $('loading').textContent='正在检索…';$('grid').classList.add('changing');haltFrames()
- let r
- try{r=first||await call('find',{...q,client,seq:my},false,findController.signal)}
- catch(e){
-  if(my!=seq||e.name=='AbortError')return
-  $('grid').classList.remove('changing')
-  if(e.message.includes('索引已更新')){await info(null,true);return}
-  warn(e);return
- }
- if(my!=seq||r.cancelled)return
- $('loading').textContent='';lastQuery=q;rows=r.rows;pg=r.pg
- $('count').textContent=r.count.toLocaleString()+' 项 · '+sz(r.weight);$('export').href=uri('export',q)
- $('pg').value=pg+1;$('pg').max=Math.max(1,Math.ceil(r.count/48));$('pages').textContent='/ '+$('pg').max
- $('prev').disabled=!pg;$('next').disabled=pg+1>=+$('pg').max
- render()
-}
-
-// Only visible tiles enter the decoding queue. Revoking old frames limits memory.
-const frames=new Map(),visible=new Set()
-let running=null,delay=0
-function paint(box,f){let im=new Image();im.decoding='async';im.alt='预览';im.src=f.src;box.replaceChildren(im);if(f.label)box.append(node('span',f.label,'dur'));box.dataset.loaded='1'}
-function remember(box,blob,label){
- let id=box.dataset.src,src=URL.createObjectURL(blob),f={src,label}
- frames.set(id,f)
- if(frames.size>140){let old=frames.keys().next().value;URL.revokeObjectURL(frames.get(old).src);frames.delete(old)}
- paint(box,f)
-}
-function haltFrames(){clearTimeout(delay);if(running)running.abort()}
-function resetFrames(){observer.disconnect();visible.clear();haltFrames()}
-const observer=new IntersectionObserver(events=>{
- for(let e of events){
-  let b=e.target
-  if(e.isIntersecting&&b.isConnected){
-   let cached=frames.get(b.dataset.src)
-   if(cached){frames.delete(b.dataset.src);frames.set(b.dataset.src,cached);paint(b,cached);observer.unobserve(b)}
-   else visible.add(b)
-  }else{visible.delete(b);if(running?.box===b)running.abort()}
- }
- pump()
-},{root:$('results'),rootMargin:'8px'})
-function pump(){
- clearTimeout(delay)
- if(running||document.hidden||$('view').open||$('grid').classList.contains('changing'))return
- const box=[...visible].find(b=>b.isConnected&&!b.dataset.loaded)
- if(!box)return
- delay=setTimeout(async()=>{
-  if(!visible.has(box)||running||!box.isConnected)return
-  const job=new AbortController();job.box=box;running=job
-  let timeout=setTimeout(()=>job.abort('timeout'),10000)
-  try{
-   let src=box.dataset.src
-   if(box.dataset.video=='1'){
-    try{
-     const [blob,label]=await capture(src+'&preview=1',job.signal)
-     if(!job.signal.aborted)remember(box,blob,label)
-    }catch(e){
-     if(job.signal.aborted)throw e
-     const reply=await fetch(src.replace('media?','poster?'),{signal:job.signal})
-     if(!reply.ok)throw Error()
-     const blob=await reply.blob()
-     if(!job.signal.aborted)remember(box,blob,'▶ 系统封面')
-    }
-   }else{
-    let r=await fetch(src+'&preview=1',{signal:job.signal})
-    if(!r.ok)throw Error()
-    const blob=await r.blob()
-    if(!job.signal.aborted)remember(box,blob,'')
-   }
-  }catch(e){
-   if(!job.signal.aborted||job.signal.reason=='timeout'){box.textContent='点击查看原文件';box.dataset.loaded='1'}
-  }finally{
-   if(box.dataset.loaded){visible.delete(box);observer.unobserve(box)}
-   clearTimeout(timeout);running=null;pump()
-  }
- },busy?135:28)
-}
-function capture(src,signal){
- return new Promise((resolve,reject)=>{
-  let v=document.createElement('video'),ended=false,attempt=0
-  v.muted=true;v.preload='metadata';v.playsInline=true
-  const stop=()=>finish()
-  function finish(result){
-   if(ended)return
-   ended=true;clearTimeout(timer);signal.removeEventListener('abort',stop)
-   v.onseeked=v.onerror=v.onloadedmetadata=v.onloadeddata=null
-   v.removeAttribute('src');v.load();result?resolve(result):reject(Error('无法抽帧'))
-  }
-  const timer=setTimeout(stop,4000);signal.addEventListener('abort',stop,{once:true})
-  function frame(){
-   if(ended||v.seeking||!v.videoWidth||v.readyState<2)return
-   try{
-    let c=node('canvas'),ratio=Math.min(1,540/Math.max(v.videoWidth,v.videoHeight))
-    c.width=Math.max(1,Math.round(v.videoWidth*ratio));c.height=Math.max(1,Math.round(v.videoHeight*ratio))
-    let ctx=c.getContext('2d');ctx.drawImage(v,0,0,c.width,c.height)
-    if(!attempt++&&v.duration>1){
-     let sample=node('canvas');sample.width=12;sample.height=8
-     let ctx2=sample.getContext('2d');ctx2.drawImage(c,0,0,12,8)
-     let data=ctx2.getImageData(0,0,12,8).data,total=0
-     for(let i=0;i<data.length;i+=4)total+=data[i]+data[i+1]+data[i+2]
-     if(total<2304){v.currentTime=v.duration*.55;return}
-    }
-    let secs=Number.isFinite(v.duration)?Math.floor(v.duration):0
-    v.onseeked=v.onloadeddata=null
-    c.toBlob(b=>finish(b?[b,'▶ '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')]:null),'image/jpeg',.84)
-   }catch{finish()}
-  }
-  v.onloadedmetadata=()=>{if(v.duration>.15&&Number.isFinite(v.duration))v.currentTime=Math.min(3,v.duration*.18);else v.preload='auto'}
-  v.onseeked=v.onloadeddata=frame;v.onerror=stop;v.src=src
- })
-}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)haltFrames();else pump()})
-
-const dialogBox=$('confirm'),execute=$('execute'),phrase=$('phrase'),cancelAction=$('cancelAction')
-cancelAction.onclick=()=>dialogBox.close()
-dialogBox.oncancel=e=>{if(cancelAction.disabled)e.preventDefault()}
-function report(title,detail,errors=[]){
- $('question').textContent=title
- $('summary').textContent=detail
- $('files').replaceChildren(...errors.map(([p,msg])=>node('div',p+'\n'+msg)))
- phrase.hidden=execute.hidden=true
- cancelAction.disabled=false;cancelAction.textContent='关闭'
- if(!dialogBox.open)dialogBox.showModal()
- cancelAction.focus()
-}
-async function manage(mode,list){
- const disk=activeDisk,version=ver,hard=mode==='permanent',show=mode==='show'
- if(!list.length)return
- if(!show&&busy)return report('正在扫描','请等待扫描结束，重新核对文件。')
- if(!show&&list.length>2000)return report('选择过多','每次最多处理 2000 个文件，请分批选择。')
- const title=show?'打开所在位置':hard?'永久删除':'移入回收站'
- const total=list.length+' 个文件，共 '+sz(list.reduce((s,r)=>s+r[3],0))
- const check=()=>{if(disk!==activeDisk||version!==ver)throw Error('索引已变化，请重新选择文件。')}
- async function locate(r){
-  try{check();await call('reveal',{id:r[0]},true)}
-  catch(e){report('无法定位文件',e.message)}
- }
- if(show&&list.length===1)return locate(list[0])
- report(title,total+(show?'。点击对应的按钮逐个定位。':hard?'。无法从回收站恢复，请输入“删除”确认。':'。确认后可在 Windows 回收站中还原。'))
- for(const r of list){
-  let line=node('div',path(r)+'  ·  '+sz(r[3]))
-  if(show){let b=node('button','定位');b.onclick=()=>locate(r);line.prepend(b)}
-  $('files').append(line)
- }
- $('files').scrollTop=0
- if(show)return
- cancelAction.textContent='取消'
- phrase.hidden=!hard;phrase.value=''
- execute.hidden=false;execute.disabled=hard;execute.className=hard?'danger':''
- execute.textContent='确认'+title
- phrase.oninput=()=>execute.disabled=phrase.value!=='删除'
- execute.onclick=async()=>{
-  if(execute.disabled||hard&&phrase.value!=='删除')return
-  cancelAction.disabled=execute.disabled=true
-  execute.textContent='处理中…'
-  try{
-   check()
-   if($('view').open){stop();$('view').close()}
-   const data=JSON.stringify({mode,confirm:hard?phrase.value:'recycle',items:list.map(r=>[r[0],path(r)])})
-   let result=await call('remove',{},true,undefined,data)
-   let message='成功 '+result.done+' 个，失败 '+result.failed.length+' 个。'+result.warning
-   if(result.done)try{await info(null,true)}catch{message+='刷新失败，请重新扫描。'}
-   report(title+'结果',message,result.failed)
-  }catch(e){report('请核对文件状态',e.message)}
- }
-}
-$('showPicked').onclick=()=>manage('show',[...picks.values()])
-$('recycle').onclick=()=>manage('recycle',[...picks.values()])
-$('permanent').onclick=()=>manage('permanent',[...picks.values()])
-$('oneRecycle').onclick=()=>manage('recycle',[rows[idx]])
-$('onePermanent').onclick=()=>manage('permanent',[rows[idx]])
-
-const picks=new Map()
-function syncPicks(){
- $('picked').textContent=picks.size?'已选 '+picks.size+' 项 · '+sz([...picks.values()].reduce((s,r)=>s+r[3],0)):''
- $('actions').hidden=$('copyAll').hidden=$('deselect').hidden=!picks.size
- $('pickPage').disabled=!rows.length
- $('pickPage').textContent=rows.length&&rows.every(r=>picks.has(r[0]))?'取消本页':'选择本页'
- for(let c of document.querySelectorAll('.pick'))c.checked=picks.has(+c.value)
-}
-$('pickPage').onclick=()=>{let clear=rows.every(r=>picks.has(r[0]));for(let r of rows)clear?picks.delete(r[0]):picks.set(r[0],r);syncPicks()}
-$('deselect').onclick=()=>{picks.clear();syncPicks()}
-$('copyAll').onclick=async()=>{await navigator.clipboard.writeText([...picks.values()].map(path).join('\r\n'));$('copyAll').textContent='已复制';setTimeout(()=>$('copyAll').textContent='复制所选路径',1200)}
-function render(){
- let g=$('grid');g.classList.remove('changing');resetFrames();g.replaceChildren();g.classList.toggle('list',!grid);$('zoom').hidden=!grid;$('mode').textContent=grid?'列表':'网格';$('results').scrollTop=0
- if(!rows.length)g.append(node('p','没有匹配项，请更换分类或清空筛选。'))
- rows.forEach((r,i)=>{
- let card=node('button','','card'),box=node('div','','frame'),cap=node('div','','cap'),src=uri('media',{id:r[0]})
- if(has(r,'云端占位'))box.textContent='云端占位'
- else if((grid||['视频','照片及图片','屏幕截图'].includes(k))&&(has(r,'视频')||has(r,'照片及图片'))){
-   let video=has(r,'视频')
-   if(video)box.classList.add('film')
-   box.textContent=video?'▶ 视频':'图片';box.dataset.src=src;box.dataset.video=video?'1':'0';observer.observe(box)
- }
- else box.textContent=(has(r,'音频')?'♫ ':'')+(r[7][0]=='.'?r[7].slice(1,10).toUpperCase():'文件')
- cap.append(node('b',r[1]),node('small',sz(r[3])+' · '+r[8]),node('small','创建 '+stamp(r[5]).slice(0,10)+'　修改 '+stamp(r[4]).slice(0,10)))
- if(!grid)cap.append(node('small',r[2]))
- card.title=path(r);card.onclick=()=>openItem(i);card.append(box,cap);let wrap=node('div','','wrap'),check=node('input','','pick');check.type='checkbox';check.title='加入所选文件';check.value=r[0];check.onchange=()=>{if(check.checked)picks.set(r[0],r);else picks.delete(r[0]);syncPicks()};wrap.append(card,check);g.append(wrap)
- })
- syncPicks()
-}
-function stop(){let v=$('stage').querySelector('audio,video');if(v){v.pause();v.removeAttribute('src');v.load()}$('stage').replaceChildren()}
-function openItem(i){
- if(!rows[i])return;haltFrames()
- idx=i;stop();let r=rows[i];$('title').textContent=r[1];$('path').textContent=path(r);$('meta').textContent=sz(r[3])+'　创建 '+stamp(r[5])+'　最后修改 '+stamp(r[4])+'　'+stats.slice(1).filter(a=>has(r,a[0])).map(a=>a[0]).join(' / ')
- let tag=has(r,'视频')?'video':has(r,'音频')?'audio':has(r,'照片及图片')?'img':''
- let st=$('stage');st.style.display=tag?'grid':'none';st.style.height=tag=='audio'?'18vh':'62vh'
- if(tag&&!has(r,'云端占位')){let v=node(tag);if(tag=='img')v.onclick=()=>v.classList.toggle('full');else{v.controls=true;v.preload='metadata'}v.onerror=()=>{if(v.parentNode==st)st.textContent='无法预览，请检查路径或使用本地播放器。'};st.append(v);v.src=uri('media',{id:r[0]})}
- else st.textContent='云端文件未自动加载'
- $('back').disabled=!idx&&pg==0;$('forward').disabled=idx==rows.length-1&&$('next').disabled;$('copy').textContent='复制路径';$('locate').textContent='打开所在位置';if(!$('view').open)$('view').showModal()
-}
-async function step(n){if(rows[idx+n])openItem(idx+n);else if(!$(n>0?'next':'prev').disabled){await find(pg+n);if($('view').open)openItem(n>0?0:rows.length-1)}}
-$('back').onclick=()=>step(-1);$('forward').onclick=()=>step(1)
-$('view').onkeydown=e=>{if(!e.target.matches('audio,video')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key=='ArrowLeft'?-1:1)}}
-$('close').onclick=()=>$('view').close();$('view').onclose=()=>{stop();pump()}
-$('copy').onclick=async()=>{await navigator.clipboard.writeText(path(rows[idx]));$('copy').textContent='已复制'}
-$('locate').onclick=async()=>{try{await call('reveal',{id:rows[idx][0]},true)}catch(e){$('locate').textContent=e.message}}
-$('mode').onclick=()=>{grid=!grid;if(ver)render()};$('zoom').oninput=()=>$('grid').style.setProperty('--w',val('zoom')+'px')
-$('prev').onclick=()=>find(pg-1);$('next').onclick=()=>find(pg+1);$('pg').onchange=()=>find(Math.floor(+val('pg'))-1)
-for(let x of ['sort','area','ext','app'])$(x).onchange=()=>find()
-
-$('q').oninput=$('size').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>find(),230)}
-function reset(){for(let f of [...fields,'cpreset','tpreset'])$(f).value=f=='sort'?'s':''}
-$('reset').onclick=()=>{reset();find()}
-async function disks(){
- let a=await call('drives')
- if(!a.includes(activeDisk))a.unshift(activeDisk)
- $('disk').replaceChildren(...a.map(x=>new Option(x,x)));$('disk').value=activeDisk
-}
-$('disk').onchange=async()=>{
- infoId++;abortUI();ver='';activeDisk=val('disk');k='全部文件';grid=false;reset()
- $('scan').disabled=true;$('nav').replaceChildren();$('free').textContent='读取磁盘…';$('info').textContent='';$('heading').textContent=activeDisk;controls(false)
- await info()
-}
-let lastSerial=-1,completed=0,pollTimer=0,pollId=0,latest
-function drawStatus(s){
- busy=s.busy;latest=s
- $('scan').disabled=busy;$('scanMode').disabled=busy
- $('scanpanel').hidden=false
- $('pause').hidden=$('cancel').hidden=!busy;$('dismiss').hidden=busy
- $('scanpanel').classList.toggle('paused',!!s.paused);$('scanpanel').classList.toggle('error',s.result=='error')
- $('light').classList.toggle('sweep',busy&&!s.paused)
- const duration=Math.floor(s.elapsed||0)
- let detail=(s.count||0).toLocaleString()+' 个文件 · '+(s.folders||0).toLocaleString()+' 个目录 · '+duration+' 秒'
- if(busy){
-  let action=({stop:'正在取消',pause:'正在暂停',resume:'正在继续'})[s.request]
-  $('activity').textContent=s.disk+' '+(action||(s.paused?'已暂停':s.stage))+'　'+detail
-  $('where').textContent=(s.quiet?'低占用':'均衡')+' · '+(s.disk==activeDisk&&ver?'仍可检索上次结果 · ':'')+(s.path||'准备中')
-  $('where').title=s.path
-  $('pause').textContent=s.paused?'继续':'暂停';$('pause').disabled=!!s.request;$('cancel').disabled=s.request=='stop'
- }else{
-  $('activity').textContent=s.msg;$('where').textContent=detail+' · 跳过 '+(s.skipped||0).toLocaleString()+' 处'
- }
-}
-function schedule(){clearTimeout(pollTimer);pollTimer=setTimeout(()=>poll(),busy?(document.hidden?2500:550):12000)}
-async function poll(cmd='status'){
- let ticket=++pollId
- clearTimeout(pollTimer)
- try{
-  let s=await call(cmd,{mode:val('scanMode')},cmd!=='status')
-  if(ticket!=pollId)return
-  if(s.busy||s.serial>completed){
-   drawStatus(s);lastSerial=s.serial
-   if(!s.busy){
-    completed=s.serial
-    if(s.disk===activeDisk&&s.result=='ok')await info(null,true)
-   }
-  }
- }catch(e){
-  if(ticket==pollId){warn(e);$('scan').disabled=busy}
- }finally{if(ticket==pollId)schedule()}
-}
-$('dismiss').onclick=()=>$('scanpanel').hidden=true
-$('scan').onclick=async()=>{
- if(busy)return
- $('scan').disabled=true;$('warn').textContent=''
- await poll('scan')
-}
-$('pause').onclick=()=>poll(latest.paused?'resume':'pause')
-$('cancel').onclick=()=>poll('stop')
-const boot=__BOOT__
-async function launch(){
- await info(boot)
- if(boot?.status?.busy)drawStatus(boot.status)
- else completed=boot?.status?.serial||0
- schedule();setTimeout(disks,100)
-}
-launch()
-}
-</script></html>
+</script>
+<script src="icons.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

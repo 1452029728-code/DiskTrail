@@ -1,7 +1,20 @@
-"""Local V11 server. The UI only reads committed snapshots. Scans never run on HTTP threads."""
+"""Local V12 server. The UI only reads committed snapshots. Scans never run on HTTP threads."""
 import contextlib,csv,datetime,http.server,io,json,os,secrets,shutil,sqlite3,subprocess,sys,threading,time,urllib.parse,re,collections
 from pathlib import Path
 from catalog import root,flags,kinds,dbpath,drives
+assets={'style.css':'text/css','ui.js':'text/javascript','icons.js':'text/javascript',
+        'drive.svg':'image/svg+xml','mark.svg':'image/svg+xml'}
+prefs_path=root/'index'/'appearance.json'
+prefs_lock=threading.Lock()
+
+def appearance(data):
+    if not isinstance(data,dict):return {}
+    return {k:v for k,v in data.items() if k in ('dark','compact','narrow','hideOverview','quiet') and type(v)==bool}
+
+def read_preferences():
+    try:return appearance(json.loads(prefs_path.read_text(encoding='utf8')))
+    except (OSError,ValueError):return {}
+
 token=secrets.token_urlsafe(24)
 last=time.monotonic()
 poster_slots=threading.Semaphore(1)
@@ -118,7 +131,7 @@ def search(db,q,export=False):
         else:
             cond.append('(f.d in (select rowid from dirs where instr(lower(p),lower(?))>0) or instr(lower(n),lower(?))>0)')
             arg.extend([w,w])
-    order={'s':'s desc','t':'t desc','c':'c desc','old':'t','born':'c','name':'n collate nocase','small':'s'}[q.get('sort','s')]
+    order={'s':'s desc','t':'t desc','c':'c desc','old':'t','born':'c','name':'n collate nocase','reverse':'n collate nocase desc','small':'s'}[q.get('sort','s')]
     where=(' where '+' and '.join(cond) if cond else '')
     if not simple and not export:
         needdir=q.get('app') or q.get('area') or '\\' in q.get('q','')
@@ -187,11 +200,22 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if self.headers.get('Host')!=host or not url.path.startswith('/'+token+'/') or self.headers.get('Sec-Fetch-Site','none') not in ('same-origin','none'):return self.send_error(403)
             last=time.monotonic()
             cmd=url.path.split('/')[-1];q={k:v[-1] for k,v in urllib.parse.parse_qs(url.query).items()}
-            if cmd in ('scan','stop','pause','resume','reveal','remove') and (self.command!='POST' or self.headers.get('X-Local')!='1' or self.headers.get('Origin')!='http://'+host):return self.send_error(403)
+            if cmd in ('scan','stop','pause','resume','reveal','remove','appearance') and (self.command!='POST' or self.headers.get('X-Local')!='1' or self.headers.get('Origin')!='http://'+host):return self.send_error(403)
+            if cmd in assets:
+                return self.reply((root/cmd).read_bytes(),assets[cmd]+'; charset=utf-8')
+            if cmd=='appearance':
+                length=int(self.headers.get('Content-Length','0'))
+                if not 0<length<=512:raise ValueError('外观设置过长')
+                data=appearance(json.loads(self.rfile.read(length)))
+                with prefs_lock:
+                    tmp=prefs_path.with_suffix('.tmp')
+                    tmp.write_text(json.dumps(data),encoding='utf8')
+                    os.replace(tmp,prefs_path)
+                return self.reply(True)
             if cmd=='':
                 try:boot=info('C:',True)
                 except (OSError,sqlite3.Error):boot=None
-                preload=json.dumps(boot,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').encode()
+                preload=json.dumps(dict(initial=boot,preferences=read_preferences()),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').encode()
                 return self.reply((root/'ui.html').read_bytes().replace(b'__BOOT__',preload),'text/html; charset=utf-8')
             if cmd=='status':return self.reply(snapshot())
             if cmd=='drives':return self.reply(drives())
@@ -214,7 +238,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if cmd in ('find','options'):return self.reply(fetch(d,cmd,q))
             with connection(d,q.get('ver')) as (db,_):
                 if cmd in ('export','skip'):
-                    self.send_response(200);self.send_header('Content-Type','text/csv; charset=utf-8');self.send_header('Content-Disposition','attachment; filename="Disk-'+d[0]+'-'+cmd+'-V11.csv"');self.send_header('Cache-Control','no-store');self.end_headers()
+                    self.send_response(200);self.send_header('Content-Type','text/csv; charset=utf-8');self.send_header('Content-Disposition','attachment; filename="Disk-'+d[0]+'-'+cmd+'-V12.csv"');self.send_header('Cache-Control','no-store');self.end_headers()
                     out=io.StringIO();out.write('\ufeff');w=csv.writer(out);w.writerow(['路径','原因'] if cmd=='skip' else ['完整路径','字节','创建时间','修改时间','分类'])
                     def date(t):return datetime.datetime.fromtimestamp(t).strftime('%Y-%m-%d %H:%M:%S')
                     for r in (db.execute('select * from err') if cmd=='skip' else search(db,q,True)):
