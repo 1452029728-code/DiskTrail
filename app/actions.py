@@ -123,7 +123,7 @@ def remove(d, version, body):
                     st = os.lstat(path)
                     if not stat.S_ISREG(st.st_mode) or st.st_file_attributes & (4|1024|4096):
                         raise ValueError('系统文件、链接或离线文件')
-                    if (st.st_size,st.st_mtime_ns,st.st_birthtime_ns)!=(size,mt,ct):
+                    if (st.st_size,st.st_mtime_ns,st.st_birthtime_ns)!=(size,int(mt),int(ct)):
                         raise ValueError('文件已变化，请重新扫描')
                     if mode=='recycle': recycle(path)
                     else: os.remove(path)

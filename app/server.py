@@ -1,4 +1,4 @@
-"""Local V12 server. The UI only reads committed snapshots. Scans never run on HTTP threads."""
+"""Local V13 server. The UI only reads committed snapshots. Scans never run on HTTP threads."""
 import contextlib,csv,datetime,http.server,io,json,os,secrets,shutil,sqlite3,subprocess,sys,threading,time,urllib.parse,re,collections
 from pathlib import Path
 from catalog import root,flags,kinds,dbpath,drives
@@ -101,6 +101,25 @@ def connection(d,ver=None):
         version=str(p.stat().st_mtime_ns)
         if ver and ver!=version:raise ValueError('索引已更新，请刷新。')
         yield db,version
+def csv_time(seconds):
+    try:
+        return datetime.datetime.fromtimestamp(seconds).isoformat(sep=' ')
+    except (OSError, ValueError, OverflowError):
+        # Windows may reject pre-1970 dates. Keep the original instant explicit.
+        try:
+            utc=datetime.datetime(1970,1,1)+datetime.timedelta(seconds=seconds)
+            return utc.isoformat(sep=' ')+' UTC'
+        except OverflowError:
+            return str(seconds)+' (Unix seconds)'
+
+def day_start(day):
+    try:
+        return int(day.timestamp())
+    except (OSError, ValueError, OverflowError):
+        # Use the local UTC offset when the Windows CRT cannot represent the date.
+        zone=datetime.datetime.now().astimezone().tzinfo
+        return int(day.replace(tzinfo=zone).timestamp())
+
 def search(db,q,export=False):
     k=q.get('k',kinds[0]);bit=flags[k]
     simple=not any(q.get(x) for x in ('area','app','ext','size','c1','c2','t1','t2','q'))
@@ -124,7 +143,7 @@ def search(db,q,export=False):
         for tail,op in [('1','>='),('2','<')]:
             if q.get(col+tail):
                 date=datetime.datetime.strptime(q[col+tail],'%Y-%m-%d')+datetime.timedelta(days=int(tail=='2'))
-                add(col+op+'?',int(date.timestamp()))
+                add(col+op+'?',day_start(date))
     # Search the directory text once per folder, not once per file.
     for w in q.get('q','').split()[:12]:
         if '\\' in w:add('instr(lower(p||char(92)||n),lower(?))>0',w)
@@ -238,12 +257,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if cmd in ('find','options'):return self.reply(fetch(d,cmd,q))
             with connection(d,q.get('ver')) as (db,_):
                 if cmd in ('export','skip'):
-                    self.send_response(200);self.send_header('Content-Type','text/csv; charset=utf-8');self.send_header('Content-Disposition','attachment; filename="Disk-'+d[0]+'-'+cmd+'-V12.csv"');self.send_header('Cache-Control','no-store');self.end_headers()
+                    self.send_response(200);self.send_header('Content-Type','text/csv; charset=utf-8');self.send_header('Content-Disposition','attachment; filename="Disk-'+d[0]+'-'+cmd+'-V13.csv"');self.send_header('Cache-Control','no-store');self.end_headers()
                     out=io.StringIO();out.write('\ufeff');w=csv.writer(out);w.writerow(['路径','原因'] if cmd=='skip' else ['完整路径','字节','创建时间','修改时间','分类'])
-                    def date(t):return datetime.datetime.fromtimestamp(t).strftime('%Y-%m-%d %H:%M:%S')
                     for r in (db.execute('select * from err') if cmd=='skip' else search(db,q,True)):
                         if cmd=='skip':w.writerow(r)
-                        else:w.writerow([r[2]+'\\'+r[1],r[3],date(r[5]),date(r[4]),' / '.join(k for k,b in flags.items() if k!=kinds[0] and r[6]&b)])
+                        else:w.writerow([r[2]+'\\'+r[1],r[3],csv_time(r[5]),csv_time(r[4]),' / '.join(k for k,b in flags.items() if k!=kinds[0] and r[6]&b)])
                         if out.tell()>65536:self.wfile.write(out.getvalue().encode());out.seek(0);out.truncate()
                     self.wfile.write(out.getvalue().encode());return
                 if cmd not in ('reveal','media','poster'):return self.send_error(404)

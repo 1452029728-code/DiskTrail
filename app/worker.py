@@ -1,4 +1,4 @@
-"""V12 scanner. Runs independently of the local web service. No file bodies are read."""
+"""V13 scanner. Runs independently of the local web service. No file bodies are read."""
 import os,time,threading,sys,sqlite3,json,heapq,ctypes,collections,re
 from pathlib import Path
 from catalog import store,root,flags,kinds,describe,classify,drives,safe
@@ -169,6 +169,11 @@ def walk(disk):
         finally:
             abort.set();resume.set()
 
+def index_ns(value):
+    # NTFS dates extend beyond SQLite's signed 64-bit nanosecond range.
+    # A BLOB avoids SQLite coercing out-of-range decimal text to a lossy REAL.
+    return value if -2**63 <= value < 2**63 else str(value).encode('ascii')
+
 def build(con,disk):
     global folders,total,skipped,stage,current
     con.executescript('''pragma journal_mode=off;pragma synchronous=off;pragma temp_store=file;
@@ -193,7 +198,7 @@ def build(con,disk):
             for n,s,a,t,c in entries:
                 m,e=classify(n,s,a,base,d)
                 total+=1
-                rows.append((did,safe(n),s,t//1000000000,c//1000000000,m,e,t,c))
+                rows.append((did,safe(n),s,t//1000000000,c//1000000000,m,e,index_ns(t),index_ns(c)))
                 agg=hist[m,e];agg[0]+=1;agg[1]+=s
                 h=summary.head.get(m)
                 if h is None:h=summary.head[m]=[]
@@ -224,7 +229,7 @@ def main():
     with open(store/'scan.lock','a+b') as lock:
         lock.seek(0)
         try:msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
-        except OSError:raise ValueError('另一个 V12 窗口正在扫描，请稍后再试')
+        except OSError:raise ValueError('另一个 V13 窗口正在扫描，请稍后再试')
         if '--pipe' in sys.argv:
             threading.Thread(target=commands,daemon=True).start()
         temp=target.with_suffix('.building')

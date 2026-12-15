@@ -1,4 +1,4 @@
-/* DiskTrail · V12 */
+/* DiskTrail · V13 */
 :root{
  color-scheme:light;--accent:#6554ec;--bright:#7664ff;--ink:#1b2138;--text:#444d65;--muted:#717d97;
  --faint:#8791a8;--line:#e6e9f1;--stroke:#dfe3ee;--hover:#f5f6fc;--active:#eeecff;--tint:#f6f5ff;
@@ -24,8 +24,8 @@ button:not(:disabled):hover,a[href]:hover{background:var(--hover);color:var(--ac
 button:not(:disabled):active,a[href]:active{transform:scale(.965)}
 button:disabled,select:disabled,a:not([href]){opacity:.5;cursor:default}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:1px}
-.primary,#scanner{background:linear-gradient(108deg,#7666ff,#5a46e3);color:#fff;border:0;box-shadow:0 3px 9px #604dec32}
-.primary:not(:disabled):hover,#scanner:has(#scan:not(:disabled):hover){color:#fff;background:linear-gradient(108deg,#6956ff,#523bcc);box-shadow:0 4px 14px #5040ba42}
+.primary,#scanSlot #scanner{background:linear-gradient(108deg,#7666ff,#5a46e3);color:#fff;border:0;box-shadow:0 3px 9px #604dec32}
+.primary:not(:disabled):hover,#scanSlot #scanner:has(#scan:not(:disabled):hover){color:#fff;background:linear-gradient(108deg,#6956ff,#523bcc);box-shadow:0 4px 14px #5040ba42}
 .icon{width:36px;padding:0;color:var(--muted);background:none;border-color:transparent;flex:none}
 .icon:not(:disabled):hover{border-color:transparent;background:var(--active)}
 button.link,#info a{background:none;padding:0;border:0;height:auto;color:var(--accent);font-size:12px;gap:2px}
@@ -346,7 +346,8 @@ audio{width:min(700px,90%)}
 #start #modeLabel select{color:var(--text);border:1px solid var(--stroke);padding-left:14px}
 #start #modeLabel:before{display:none}
 #start #scan{width:100%;background:linear-gradient(110deg,#7766ff,#5743de);color:white;height:45px}
-#start #scan:hover{filter:brightness(.95)}
+#start #scan:not(:disabled):hover{background:linear-gradient(110deg,#6b59f6,#4f39d1)}
+#start #scan:focus-visible{outline:2px solid #fff;outline-offset:-4px}
 #modeHint{display:block;text-align:center;margin-top:13px}
 .compact{--row:44px}
 .compact .list .sheetIcon{scale:.86}
