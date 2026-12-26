@@ -1,4 +1,4 @@
-"""Local V13 server. The UI only reads committed snapshots. Scans never run on HTTP threads."""
+"""Local V14 server. The UI only reads committed snapshots. Scans never run on HTTP threads."""
 import contextlib,csv,datetime,http.server,io,json,os,secrets,shutil,sqlite3,subprocess,sys,threading,time,urllib.parse,re,collections
 from pathlib import Path
 from catalog import root,flags,kinds,dbpath,drives
@@ -257,7 +257,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if cmd in ('find','options'):return self.reply(fetch(d,cmd,q))
             with connection(d,q.get('ver')) as (db,_):
                 if cmd in ('export','skip'):
-                    self.send_response(200);self.send_header('Content-Type','text/csv; charset=utf-8');self.send_header('Content-Disposition','attachment; filename="Disk-'+d[0]+'-'+cmd+'-V13.csv"');self.send_header('Cache-Control','no-store');self.end_headers()
+                    self.send_response(200);self.send_header('Content-Type','text/csv; charset=utf-8');self.send_header('Content-Disposition','attachment; filename="Disk-'+d[0]+'-'+cmd+'-V14.csv"');self.send_header('Cache-Control','no-store');self.end_headers()
                     out=io.StringIO();out.write('\ufeff');w=csv.writer(out);w.writerow(['路径','原因'] if cmd=='skip' else ['完整路径','字节','创建时间','修改时间','分类'])
                     for r in (db.execute('select * from err') if cmd=='skip' else search(db,q,True)):
                         if cmd=='skip':w.writerow(r)
@@ -268,7 +268,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 n,p,m,e=db.execute('select n,p,m,e from f join dirs on dirs.rowid=f.d where f.rowid=?',(int(q['id']),)).fetchone()
             p=p+'\\'+n;verify(d,p)
             if cmd=='reveal':
-                subprocess.Popen('explorer.exe /select,"'+p+'"',executable=os.path.join(os.environ['WINDIR'],'explorer.exe'));return self.reply(True)
+                try:
+                    result=subprocess.run([sys.executable,'-E','-s','-B',str(root/'reveal.py'),p],timeout=7,creationflags=subprocess.CREATE_NO_WINDOW)
+                except subprocess.TimeoutExpired:
+                    raise ValueError('资源管理器响应超时，请稍后再试。')
+                if result.returncode==1:raise ValueError('无法打开文件所在位置，请确认文件仍存在。')
+                return self.reply(dict(visible=result.returncode==0))
             if not m&(flags['照片及图片']|flags['音频']|flags['视频']) or m&flags['云端占位']:return self.send_error(403)
             if cmd=='poster':
                 if not m&flags['视频']:return self.send_error(403)

@@ -1,14 +1,18 @@
 # 盘迹 DiskTrail
 
-**Windows 磁盘空间分析与文件检索工具** · Windows 10 / 11 x64 · 便携版 V13
+**Windows 磁盘空间分析与文件检索工具** · Windows 10 / 11 x64 · 便携版 V14
 
 C 盘突然少了几个 GB，想知道最近写入了什么？记得一段录屏的大概日期，却想不起文件名？盘迹可以按**创建时间、最后修改时间、文件大小和来源目录**交叉筛选，再通过图片缩略图、视频封面或完整路径确认文件。
 
-**[下载 Windows x64 便携版](https://github.com/1452029728-code/DiskTrail/releases/download/v13.0.0/DiskManager-Windows-x64-V13.zip)**　·　[版本说明](https://github.com/1452029728-code/DiskTrail/releases/tag/v13.0.0)　·　[使用说明](使用说明.txt)
+**[下载 Windows x64 便携版](https://github.com/1452029728-code/DiskTrail/releases/download/v14.0.0/DiskManager-Windows-x64-V14.zip)**　·　[版本说明](https://github.com/1452029728-code/DiskTrail/releases/tag/v14.0.0)　·　[使用说明](使用说明.txt)
 
 ![盘迹 V12 浅色界面，磁盘空间、来源占用和可排序的文件列表](docs/overview.png)
 
 *截图来自 V12，使用模拟文件和容量数据。启动文件为 `DiskManager.exe`。*
+
+## V14 修复内容
+
+“打开所在位置”会请求 Windows 选中目标文件，并核对目录和所选文件。若盘迹仍在前台，将尝试还原并前置对应的资源管理器窗口。如果系统未确认窗口已前置，盘迹会提示你查看任务栏。
 
 ## V13 修复内容
 
@@ -44,7 +48,7 @@ C 盘突然少了几个 GB，想知道最近写入了什么？记得一段录屏
 
 ## 第一次使用
 
-1. 下载上方的 **DiskManager-Windows-x64-V13.zip**。GitHub 自动生成的 Source code 压缩包供开发者使用。
+1. 下载上方的 **DiskManager-Windows-x64-V14.zip**。GitHub 自动生成的 Source code 压缩包供开发者使用。
 2. 将整个 ZIP 解压到有写入权限的本地文件夹，保留 `app` 和 `runtime` 两个子目录。
 3. 双击 `DiskManager.exe`，在启动页选择盘符和扫描模式，点击 **开始扫描**。首次使用请重新扫描，不要复制旧版的索引。
 4. 扫描完成后，点击左侧分类或上方来源按钮缩小范围。点击文件卡片可查看详情、复制路径或在资源管理器中定位原文件。
@@ -53,7 +57,7 @@ C 盘突然少了几个 GB，想知道最近写入了什么？记得一段录屏
 
 ## 看见 Failed to fetch 或空白磁盘列表怎么办？
 
-如果地址栏以 `file://` 开头，说明你打开了网页文件。请关闭它，从 `app` 文件夹返回上一级，双击 **DiskManager.exe**。V13 会在误开网页时直接显示启动步骤。V9 用户也可用同样的方式正常启动。
+如果地址栏以 `file://` 开头，说明你打开了网页文件。请关闭它，从 `app` 文件夹返回上一级，双击 **DiskManager.exe**。V14 会在误开网页时直接显示启动步骤。V9 用户也可用同样的方式正常启动。
 
 如果从启动程序打开后连接中断，请关闭旧窗口，再次运行启动程序。不要收藏或重复使用上一次的本机网址。若解压后没有启动程序，请确认下载的是 Windows x64 便携包，而非 GitHub 自动生成的源码包。
 
@@ -122,10 +126,10 @@ C 盘突然少了几个 GB，想知道最近写入了什么？记得一段录屏
 
 ## 从源码构建
 
-在 Windows x64 上准备 PowerShell 7、CPython 3.13 x64、Pillow、psutil 和 .NET Framework 编译器。V13 使用 Python 3.13.9、Pillow 13.0.0 和 psutil 7.2.2 构建。将同版本的 Windows embeddable package (64-bit) 下载到本机后，在仓库根目录运行以下命令，将路径替换为实际位置。
+在 Windows x64 上准备 PowerShell 7、CPython 3.13 x64、Pillow、psutil 和 .NET Framework 编译器。V14 使用 Python 3.13.9、Pillow 13.0.0 和 psutil 7.2.2 构建。将同版本的 Windows embeddable package (64-bit) 下载到本机后，在仓库根目录运行以下命令，将路径替换为实际位置。
 
 ```powershell
 ./build.ps1 -PythonZip 'D:\Downloads\python-3.13.9-embed-amd64.zip'
 ```
 
-输出文件为 `dist/DiskManager-Windows-x64-V13.zip`。请使用干净的构建目录，避免打包运行后生成的索引。第三方组件许可文本随便携包提供。
+输出文件为 `dist/DiskManager-Windows-x64-V14.zip`。请使用干净的构建目录，避免打包运行后生成的索引。第三方组件许可文本随便携包提供。

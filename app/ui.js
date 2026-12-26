@@ -506,7 +506,11 @@ async function manage(mode,list){
  const total=list.length+' 个文件，共 '+sz(list.reduce((s,r)=>s+r[3],0))
  const check=()=>{if(disk!==activeDisk||version!==ver)throw Error('索引已变化，请重新选择文件。')}
  async function locate(r){
-  try{check();await call('reveal',{id:r[0]},true)}
+  try{
+   check()
+   const result=await call('reveal',{id:r[0]},true)
+   if(!result.visible)notify('未确认定位窗口已前置，请在任务栏查看资源管理器。')
+  }
   catch(e){report('无法定位文件',e.message)}
  }
  if(show&&list.length===1)return locate(list[0])
